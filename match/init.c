@@ -1,5 +1,10 @@
 #include "match.h"
 
+// SYMBOL 0x41D872 g_cd_thread
+// SYMBOL 0x41D9A8 g_cd_sem
+extern WORD   g_cd_thread;
+extern HANDLE g_cd_sem;
+
 // SYMBOL 0x418840 g_ini_file
 // SYMBOL 0x418844 g_ini_section
 // SYMBOL 0x418848 g_ini_key
@@ -37,7 +42,11 @@ int game_init(void)
     DWORD size;
 
     GetPrivateProfileString(g_ini_section, g_ini_key, 0, g_ini_value, 256, g_ini_file);
+    g_cd_thread++;
+    WaitForSingleObject(g_cd_sem, INFINITE);
     cd_open(0);
+    ReleaseSemaphore(g_cd_sem, 1, 0);
+    g_cd_thread--;
     if (!font_load())
         return 0;
     g_knj = pak_load("KNJ_ALL.KNJ", &size);
@@ -51,13 +60,9 @@ int game_init(void)
 // FUNCTION 0x40CEC0
 void game_free(void)
 {
-    short i;
-
     KillTimer(g_hwnd, 1);
     handle_free(&g_knj);
     handle_free(&g_bg_image);
-    for (i = 0; i < 8; i++)
-        handle_free(&g_chr_image[i]);
     handle_free(&g_scn_event);
     handle_free(&g_scn_text);
     handle_free(&g_se_data);

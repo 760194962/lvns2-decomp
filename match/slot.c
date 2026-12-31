@@ -74,7 +74,7 @@ void view_load(BYTE no)
     HGLOBAL h;
     BYTE   *p;
 
-    if (no != g_view_no || g_view_text == 0) {
+    if (g_view_no != no || g_view_text == 0) {
         if (g_view_text) {
             mem_unwire(g_view_text);
             mem_free(g_view_text);
@@ -225,24 +225,11 @@ void save_write(short slot)
     handle_free(&h);
 }
 
-// ?FUNCTION 0x4081D0
+// FUNCTION 0x40E080
 void flags_keep(void)
 {
-    BYTE a;
-    int i;
-
-
-    memcpy(g_state.flags + 11, g_kept.flags + 11, 30);
-    a = 0;
-    for (i = 0; i < 10; i++)
-        g_state.flags[41 + i] = g_kept.flags[41 + i];
-    for (i = 0; i < 10; i++)
-        g_state.flags[51 + i] = g_kept.flags[51 + i];
-    g_state.flags[69] = g_kept.flags[69];
-    g_state.flags[70] = g_kept.flags[70];
-    g_state.flags[85] = g_kept.flags[85];
-    g_state.flags[86] = g_kept.flags[86];
-
+    memcpy(g_state.flags, g_kept.flags, 128);
+    memset(g_state.flags, 0, 20);
 }
 
 // FUNCTION 0x409760
@@ -262,7 +249,7 @@ void ini_read(void)
     g_low = str_same(buf, g_ini_on, 0);
 }
 
-// ?FUNCTION 0x40F230
+// FUNCTION 0x4098D0
 void ini_write(void)
 {
     char *s;
@@ -282,9 +269,14 @@ void ini_write(void)
     else
         s = g_ini_off;
     WritePrivateProfileString(g_ini_section, g_ini_skip, s, g_ini_file);
-    if (g_low)
+    if (g_low2)
         s = g_ini_on;
     else
         s = g_ini_off;
     WritePrivateProfileString(g_ini_section, g_ini_low, s, g_ini_file);
+    if (g_low)
+        s = g_ini_on;
+    else
+        s = g_ini_off;
+    WritePrivateProfileString(g_ini_section, g_ini_low2, s, g_ini_file);
 }

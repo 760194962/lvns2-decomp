@@ -13,8 +13,8 @@
 // SYMBOL 0x41A63E g_menu_x
 // SYMBOL 0x41A640 g_menu_y
 // SYMBOL 0x40B990 menu_run
-// ?SYMBOL 0x4133D0 g_title_items
-// ?SYMBOL 0x4133B8 g_title_flags
+// SYMBOL 0x418210 g_title_flags
+// SYMBOL 0x418B48 g_title_items
 // SYMBOL 0x412B60 fade_out
 // SYMBOL 0x40D5C0 screen_clear_front
 // SYMBOL 0x40D620 buffer_clear
@@ -46,7 +46,7 @@ extern BYTE  g_save_valid, g_scn_no, g_bg_no;
 extern HGLOBAL g_scn_event, g_scn_text, g_font, g_bg_image;
 extern WORD  g_input_flags;
 
-int  menu_run(char *flags, int n, char **items, int def, int a, int b);
+int  menu_run(char **items, int n, char *flags, int def, int a, int b, int c);
 void fade_out(short n);
 void pal_fade_out(short n);
 // SYMBOL 0x413170 pal_fade_out
@@ -67,12 +67,12 @@ void nop_401980(void)
 {
 }
 
-// ?FUNCTION 0x402670
-int title_menu(int def)
+// FUNCTION 0x408570
+short title_menu(int def)
 {
     g_menu_x = 240;
-    g_menu_y = 200;
-    return menu_run(g_title_flags, 6, g_title_items, def, 0, 0);
+    g_menu_y = 248;
+    return menu_run(g_title_items, 5, g_title_flags, def, 0, 0, 1);
 }
 
 // FUNCTION 0x40FF80

@@ -15,10 +15,11 @@
 | | 函数 | 字节 |
 |---|---|---|
 | 游戏代码合计（约，函数边界自动识别；`0x4133C0` 起是 C 运行库） | 214 | 73,220 |
-| `match/` 里已匹配 | 102 | 22,176 |
-| `match/` 里已从《雫》搬来、尚未匹配 | 32 | |
-| `match/` 里标着 `// ?FUNCTION` 的（还没找到在痕里的地址，或痕里没有） | 31 | |
-| 还没有任何源码（`asm.py --todo`） | 80 | 29,975 |
+| `match/` 里已匹配 | 141 | 34,219 |
+| 与 To Heart（LVNS3）相同、`lvns3-decomp` 的源码直接匹配，且不在 `match/` 里 | 24 | 2,957 |
+| `match/` 里已从《雫》搬来、或新写、尚未匹配 | 20 | |
+| `match/` 里标着 `// ?FUNCTION` 的（还没找到在痕里的地址，或痕里没有） | 23 | |
+| 还没有任何源码（`asm.py --todo`） | 29 | 17,505 |
 
 「匹配」指机器码相同，并且每个调用目标和全局变量地址都正确。
 
@@ -44,6 +45,8 @@ python tools/port.py --exe KIZUATO.EXE --sizuku SIZUKU.EXE --lvns1 <lvns1-decomp
 ```
 
 `port.py --write` 会用《雫》的源码覆盖 `match/`，只在建仓时用过一次，**不要再用**。
+
+`tools/shared.py --lvns3 <lvns3-decomp>` 核对与 To Heart 共用的函数，结果在 `symbols/shared-with-lvns3.txt`。
 
 ## 目录
 

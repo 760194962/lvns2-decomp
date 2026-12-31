@@ -26,7 +26,7 @@ void  str_format_int(char *out, short count, int width, short flags);
 // FUNCTION 0x412360
 void str_format_spec(char *out, char *fmt)
 {
-    short flags, c, base, count;
+    short base, count, c, flags;
     int   width;
 
     flags = 0;
@@ -72,7 +72,7 @@ void str_format_spec(char *out, char *fmt)
                 count = 0;
                 for (;;) {
                     q = n / base;
-                    g_fmt_digits[count++] = (char)(n - q * base);
+                    g_fmt_digits[count++] = (char)(n - (int)q * base);
                     if (q == 0)
                         break;
                     n = q;

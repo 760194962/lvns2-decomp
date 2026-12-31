@@ -29,13 +29,12 @@ void se_play(WORD loops, WORD param)
 {
     if (g_state.se_no == 0xFF)
         return;
-    if (g_state.se_playing == 1)
+    if (g_state.se_playing)
         se_stop();
     if (g_se_on == 1) {
-        chr_free(0xFF);
-        g_wave_hdr.lpData = (char *)mem_wire(g_se_data) + 0x40;
-        g_wave_hdr.dwBufferLength = g_se_size - 0x80;
-        g_wave_hdr.dwBytesRecorded = g_se_size - 0x80;
+        g_wave_hdr.lpData = (char *)mem_wire(g_se_data);
+        g_wave_hdr.dwBufferLength = g_se_size;
+        g_wave_hdr.dwBytesRecorded = g_se_size;
         g_wave_hdr.dwFlags = WHDR_BEGINLOOP | WHDR_ENDLOOP;
         if (loops)
             g_wave_hdr.dwLoops = loops;

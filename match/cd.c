@@ -32,9 +32,18 @@ void cd_open(int quiet)
     MCI_SET_PARMS  set;
     char           buf[256];
     DWORD          err;
+    UINT           devs;
 
+    devs = auxGetNumDevs();
     if (!quiet)
         g_state.cd_no = 0xFF;
+    if (devs == 0) {
+        g_cd_state = 0;
+        g_cd_mode = 0;
+        g_cd_loop = 0;
+        g_cd_dev = 0;
+        return;
+    }
     g_cd_state = 4;
     g_cd_mode = 0;
     op.lpstrDeviceType = "cdaudio";

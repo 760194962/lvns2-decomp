@@ -5,7 +5,7 @@
 // SYMBOL 0x411EA0 trans_b
 // SYMBOL 0x41D830 g_pal_target
 // SYMBOL 0x41D770 g_pal_now
-// ?SYMBOL 0x4188E0 g_pal_saved
+// SYMBOL 0x41A500 g_pal_saved
 // SYMBOL 0x41A574 g_hpal
 // SYMBOL 0x41A4E0 g_bpp
 // SYMBOL 0x41D75C g_pal_shown
@@ -44,13 +44,13 @@ void pal_apply(void)
     g_pal_shown = 1;
 }
 
-// ?FUNCTION 0x40A650
+// FUNCTION 0x413380
 void pal_save(void)
 {
     pal_copy(g_pal_saved, g_pal_target);
 }
 
-// ?FUNCTION 0x40A670
+// FUNCTION 0x4133A0
 void pal_restore(void)
 {
     pal_copy(g_pal_target, g_pal_saved);

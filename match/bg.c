@@ -2,12 +2,19 @@
 #include "match.h"
 #include "state.h"
 
+// SYMBOL 0x4175A8 g_bg_table
+// SYMBOL 0x406A90 buffer_to_raw
+// SYMBOL 0x406AF0 raw_to_buffer
+// SYMBOL 0x406BD0 bg_pal_load
+// SYMBOL 0x41D8D0 g_pal_41D8D0
+// SYMBOL 0x41D920 g_pal_41D920
+// SYMBOL 0x406CA0 fx_406CA0
+
 // SYMBOL 0x41A580 g_state
 // SYMBOL 0x41D6E0 g_bg_image
 // SYMBOL 0x41D830 g_pal_target
 // SYMBOL 0x41D6F0 g_pal_chr
 // ?SYMBOL 0x413B60 g_pal_blank
-// ?SYMBOL 0x414710 g_bg_table
 // SYMBOL 0x41DA24 g_back_buffer
 // ?SYMBOL 0x418920 g_chr_image
 // ?SYMBOL 0x41BB12 g_41BB12
@@ -49,6 +56,9 @@ void    buffer_to_raw(HGLOBAL d, HGLOBAL s);
 void    raw_to_buffer(HGLOBAL d, HGLOBAL s);
 void    raw_to_buffer_half(HGLOBAL d, HGLOBAL s, int x);
 void    bg_restore(BYTE pos);
+extern Pal g_pal_41D8D0[16], g_pal_41D920[16];
+void    bg_pal_load(BYTE no, Pal *d);
+void    fx_406CA0(BYTE no, int flag);
 
 extern int ctx_bg_load_0,ctx_bg_load_1,ctx_bg_load_2,ctx_bg_load_3,ctx_bg_load_4,ctx_bg_load_5,ctx_bg_load_6,ctx_bg_load_7,ctx_bg_load_8,ctx_bg_load_9,ctx_bg_load_10;
 extern int ctx_bg_load_0,ctx_bg_load_1,ctx_bg_load_2,ctx_bg_load_3,ctx_bg_load_4,ctx_bg_load_5,ctx_bg_load_6,ctx_bg_load_7,ctx_bg_load_8,ctx_bg_load_9,ctx_bg_load_10,ctx_bg_load_11,ctx_bg_load_12,ctx_bg_load_13,ctx_bg_load_14,ctx_bg_load_15,ctx_bg_load_16;
@@ -58,48 +68,50 @@ void bg_load(BYTE no)
     char    name[32];
     DWORD   size;
     HGLOBAL h;
-    short   n, old, i;
+    short i, old, n;
 
+    pal_copy(g_pal_41D920, g_pal_target);
     g_state.cg_no = g_state.a56 = 0xFF;
     g_state.chr_r = g_state.chr_c = g_state.chr_l = 0xFF;
+    g_state.old_r = g_state.old_c = g_state.old_l = 0xFF;
+    g_state.a57 = 0;
     n = g_bg_table[no].no;
     old = 0xFF;
     if (g_state.bg_no != 0xFF)
         old = g_bg_table[g_state.bg_no].no;
-    if (g_bg_image) {
-        if (n == old) {
-            bg_restore(0);
-            return;
-        }
-        handle_free(&g_bg_image);
-    }
     g_state.bg_no = no;
-    if (no == 0) {
-        for (i = 0; i < 48; i++)
-            pal_copy(g_pal_target, g_pal_blank);
-        buffer_clear(g_back_buffer);
-    } else if (no == 98) {
-        for (i = 0; i < 16; i++)
-            g_pal_target[i].r = g_pal_target[i].g = g_pal_target[i].b = 0xFF;
-        buffer_clear(g_back_buffer);
+    if (old == n) {
+        bg_restore(0);
+        bg_pal_load(no, g_pal_target);
     } else {
-        str_format(name, "S%02d.LFG", n);
-        h = pak_load(name, &size);
-        buffer_clear(g_back_buffer);
-        lfg_draw(g_back_buffer, h, 0, 0);
-        handle_free(&h);
-        for (i = 0; i < 3; i++) {
-            g_pal_target[i + 1].r = g_bg_table[no].pal[i][0];
-            g_pal_target[i + 1].g = g_bg_table[no].pal[i][1];
-            g_pal_target[i + 1].b = g_bg_table[no].pal[i][2];
+        if (g_bg_image)
+            handle_free(&g_bg_image);
+        if (n == 0) {
+            bg_pal_load(no, g_pal_target);
+            buffer_clear(g_back_buffer);
+        } else if (no == 254) {
+            for (i = 0; i < 16; i++)
+                g_pal_target[i].r = g_pal_target[i].g = g_pal_target[i].b = 0xFF;
+            buffer_clear(g_back_buffer);
+        } else {
+            str_format(name, "S%02d.LFG", n);
+            h = pak_load(name, &size);
+            buffer_clear(g_back_buffer);
+            lfg_draw(g_back_buffer, h, 0, 0);
+            handle_free(&h);
+            bg_pal_load(no, g_pal_target);
         }
-        g_pal_target[0].r = g_pal_target[0].g = g_pal_target[0].b = 0;
+        g_bg_image = mem_alloc(256000, "BACK GRP");
+        buffer_to_raw(g_bg_image, g_back_buffer);
     }
     g_state.a54 = no;
-    g_bg_image = mem_alloc(256000, "BACK GRP");
-    buffer_to_raw(g_bg_image, g_back_buffer);
     g_pal_target[15].r = g_pal_target[15].g = g_pal_target[15].b = 0xFF;
     pal_copy(g_pal_chr, g_pal_target);
+    pal_copy(g_pal_41D8D0, g_pal_target);
+    if (g_state.flags[102]) {
+        fx_406CA0(g_state.flags[102], 0);
+        g_state.flags[102] = 0;
+    }
 }
 
 // FUNCTION 0x406900
@@ -112,18 +124,20 @@ void bg_restore(BYTE pos)
             raw_to_buffer(g_back_buffer, g_bg_image);
             g_state.a54 = g_state.bg_no;
             g_state.chr_r = g_state.chr_c = g_state.chr_l = 0xFF;
+            g_state.old_r = g_state.old_c = g_state.old_l = 0xFF;
             break;
         case 1:
             raw_to_buffer_half(g_back_buffer, g_bg_image, 0);
-            g_state.chr_r = 0xFF;
+            g_state.old_r = g_state.chr_r = 0xFF;
             break;
         case 2:
             raw_to_buffer_half(g_back_buffer, g_bg_image, 320);
-            g_state.chr_c = 0xFF;
+            g_state.old_c = g_state.chr_c = 0xFF;
             break;
         case 3:
             raw_to_buffer_half(g_back_buffer, g_bg_image, 160);
             g_state.chr_r = g_state.chr_c = g_state.chr_l = 0xFF;
+            g_state.old_r = g_state.old_c = g_state.old_l = 0xFF;
             break;
         }
         pal_copy(g_pal_target, g_pal_chr);

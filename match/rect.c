@@ -1,5 +1,8 @@
 #include "match.h"
 
+/* read again at every use */
+extern volatile WORD g_window_w, g_window_h;
+
 // SYMBOL 0x406600 mem_lock
 // SYMBOL 0x406620 mem_unlock
 // SYMBOL 0x40D480 rect_grow
@@ -12,36 +15,53 @@
 // SYMBOL 0x41D734 g_hwnd
 
 extern RECT g_dirty_window;
-extern WORD g_window_w, g_window_h, g_view_w, g_view_h;
+extern WORD g_view_w, g_view_h;
 
 void rect_grow(RECT *r, int x0, int y0, int x1, int y1);
 
 // FUNCTION 0x40D520
 void rect_fill(HGLOBAL dib, short x0, short y0, short x1, short y1, WORD col)
 {
-    short i, j, h, w;
     BYTE *p;
-    WORD  c2;
+    int   w, h;
     DWORD c4;
 
-    c2 = col * 0x101;
-    c4 = c2 + (c2 << 16);
+    col *= 0x101;
+    c4 = col + (col << 16);
     w = x1 - x0 + 1;
     h = y1 - y0 + 1;
     p = (BYTE *)mem_lock(dib) + 0x428;
     p += (399 - y0) * 640 + x0;
-    for (i = 0; i < h; i++) {
-        if (w & 1)
-            *p++ = (BYTE)col;
-        if (w & 2)
-            *((WORD *)p)++ = c2;
-        for (j = 0; j < w / 4; j++)
-            *((DWORD *)p)++ = c4;
-        p -= 640 + w;
+    __asm {
+        pushfd
+        pushad
+        cld
+        mov edi, p
+        mov eax, c4
+        mov edx, h
+    L1:
+        push edi
+        mov ecx, w
+        shr ecx, 1
+        jnc L2
+        stosb
+    L2:
+        shr ecx, 1
+        jnc L3
+        stosw
+    L3:
+        rep stosd
+        pop edi
+        sub edi, 640
+        dec edx
+        jnz L1
+        popad
+        popfd
     }
     mem_unlock(dib);
 }
 
+extern int ctx_rect_copy_buffer_0;
 // FUNCTION 0x40D6E0
 void rect_copy_buffer(HGLOBAL d, HGLOBAL s, RECT *r)
 {

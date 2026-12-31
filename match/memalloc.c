@@ -23,7 +23,7 @@ extern int ctx_mem_alloc_0,ctx_mem_alloc_1,ctx_mem_alloc_2,ctx_mem_alloc_3,ctx_m
 // FUNCTION 0x406410
 HGLOBAL mem_alloc(DWORD size, char *tag)
 {
-    char buf[80]; HGLOBAL h; short i; int more;
+    char buf[80]; HGLOBAL h; int more; short i;
 
     if (g_mem_count >= 256) {
         str_format(buf, "\203n\203\223\203h\203\213\203I\201[\203o\201[\202\305\202\267");  /* ハンドルオーバーです */
@@ -31,6 +31,11 @@ HGLOBAL mem_alloc(DWORD size, char *tag)
         return 0;
     }
     h = GlobalAlloc(0x2002, size);
+    if (!h) {
+        str_format(buf, "\203\201\203\202\203\212\225s\221\253\202\305\202\267");  /* メモリ不足です */
+        game_exit(buf);
+        return 0;
+    }
     g_mem_table[g_mem_count].h = h;
     g_mem_table[g_mem_count].size = size;
     more = 1;
@@ -43,11 +48,6 @@ HGLOBAL mem_alloc(DWORD size, char *tag)
         }
     }
     g_mem_count++;
-    if (!h) {
-        str_format(buf, "\203\201\203\202\203\212\225s\221\253\202\305\202\267");  /* メモリ不足です */
-        game_exit(buf);
-        return 0;
-    }
     return h;
 }
 

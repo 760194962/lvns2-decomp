@@ -119,8 +119,8 @@ void se_load(BYTE n)
         se_stop();
     if (g_state.se_no != 0xFF)
         se_free();
-    chr_free(0xFF);
     g_state.se_no = n;
     str_format(name, "KZ_VD%02d.P16", n);
     g_se_data = pak_load(name, &g_se_size);
+    g_se_size &= ~1;
 }

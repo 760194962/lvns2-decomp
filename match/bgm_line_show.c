@@ -3,6 +3,9 @@ extern int z0,z1,z2,z3,z4,z5,z6,z7,z8,z9,z10,z11,z12,z13,z14,z15;
 #include "match.h"
 #include "state.h"
 
+// SYMBOL 0x419170 g_fmt_fw_digits
+extern BYTE g_fmt_fw_digits[];
+
 // SYMBOL 0x41A580 g_state
 // SYMBOL 0x40D670 buffer_copy
 // SYMBOL 0x40DB70 present_all
@@ -58,9 +61,9 @@ void  rect_copy_buffer(HGLOBAL d, HGLOBAL s, RECT *r);
 // FUNCTION 0x4093E0
 void bgm_line_show(WORD n, WORD y)
 {
-    g_bgm_line[9] = n / 10 + 0x4D;
-    g_bgm_line[11] = n % 10 + 0x4D;
-    rect_set(&g_dirty_rect, 240, y, 554, y + 54);
+    g_bgm_line[9] = g_fmt_fw_digits[1] + n / 10;
+    g_bgm_line[11] = g_fmt_fw_digits[1] + n % 10;
+    rect_set(&g_dirty_rect, 240, y, 602, y + 54);
     rect_copy_buffer(g_front_buffer, g_back_buffer, &g_dirty_rect);
     script_run(240, y, g_bgm_line, 15, 0, 0, 0);
     script_run(384, y, g_bgm_title[n], 15, 0, 0, 0);

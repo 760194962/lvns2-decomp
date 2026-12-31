@@ -41,7 +41,7 @@ typedef struct { BYTE r, g, b, f; } Pal;
 // SYMBOL 0x41D8CE g_skip_on
 
 BYTE *script_run(short x, short y, BYTE *text, WORD col, WORD a, short b, short c);
-short menu_run(BYTE **items, short n, BYTE *flags, short def, WORD a, WORD b);
+short menu_run(BYTE **items, short n, BYTE *flags, short def, WORD a, WORD b, WORD c);
 
 void  wait_ticks(short n), wait_since(DWORD t, short n), wait_confirm(void);
 void  bgm_line_show(WORD n, WORD y);
@@ -123,7 +123,7 @@ BYTE *choice(BYTE *p)
     valid = g_save_valid;
     g_save_valid = 0;
     g_skip = 0;
-    r = g_state.flags[61] = (BYTE)menu_run(items, n, flags, -1, 0, 1);
+    r = g_state.flags[104] = (BYTE)menu_run(items, n, flags, -1, 0, 1, 1);
     g_save_valid = valid;
     mem_unwire(g_scn_text);
     g_skip = 0;

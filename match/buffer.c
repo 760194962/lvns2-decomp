@@ -43,7 +43,7 @@ void trans_half(BYTE n)
     present_all(&g_dirty_rect);
 }
 
-// ?FUNCTION 0x40E4C0
+// FUNCTION 0x406A90
 void buffer_to_raw(HGLOBAL d, HGLOBAL s)
 {
     BYTE *dst, *src;
@@ -65,7 +65,7 @@ void buffer_to_raw(HGLOBAL d, HGLOBAL s)
     mem_unlock(s);
 }
 
-// ?FUNCTION 0x40E520
+// FUNCTION 0x406AF0
 void raw_to_buffer(HGLOBAL d, HGLOBAL s)
 {
     BYTE *dst, *src;

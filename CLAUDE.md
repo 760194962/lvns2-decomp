@@ -34,16 +34,18 @@
 - `cd_stop2`（`0x40A810`）在痕里是真函数：用 `auxSetVolume` 分 32 步把音量降到 0 再停。
 - `scene_clear` 先看 `g_pal_shown`，决定用 `pal_fade_out(1)` 还是 `fade_out(1)`；`fade_out` 多了一个参数。
 - `scene_clear_a` / `scene_clear_b` / `scene_clear_now`（`0x410990` / `0x4109F0` / `0x410EC0`）：`g_state.a57` 为 0 时清缓冲，否则用 16 号色填满。
-- 过场编号从 13 种变成 20 种（`trans_in` / `trans_out` 的 switch）。新增的还没写：
-  `in_13`（`0x403D30`）、`in_wipe(n)`（`0x403FF0`）、`in_18`（`0x404230`）、`in_19`（`0x404510`）、
-  `out_13`（`0x410F50`）、`out_wipe(n)`（`0x411240`）、`out_19`（`0x4114F0`）。
+- 过场编号从 13 种变成 20 种（`trans_in` / `trans_out` 的 switch），新增的都写完了：
+  `iris.c`（13）、`wipe.c`（14–17）、`cross.c`（`in_18`）、`lines.c`（19）。它们用 `trig.c` 的 `sin_half` / `cos_half`（角度单位是半度）。
+- **`g_window_w` / `g_window_h` 是 `volatile`**（每次用都重新读），`g_view_w` / `g_view_h` 不是。用到窗口大小的函数都要这样声明。
+- `menu_run` 有 7 个参数（雫是 6 个）；`slot_menu`（`0x40B0A0`）是痕新写的存档槽选择，写法接近 `lvns3-decomp/match/slotmenu.c`。
+- 新增的特效：`claw_1` / `blood` / `claw_2`（`claw.c`、`claw2.c`）；`quake` 会先放 3 号音效，结束后换回原来的。
 - CD 和音效各有一个信号量（`g_cd_sem` `0x41D9A8`、`g_se_sem` `0x41D960`），调用 `cd_*` / `se_*` 的地方都包着
   `WaitForSingleObject` / `ReleaseSemaphore`；CD 的还要 `g_cd_thread++` / `--`（`0x41D872`）。
 - `pal_dim_in`、`fade_out` 多了一个参数（传给 `pal_fade_in` / `pal_fade_out`）；`event.c` 等还没搬的文件里的调用要跟着改。
 - 存档多了时间戳（`+166..+172`，`GetLocalTime`）和 `+174` 的有效标记；`save_info`（`0x40DCD0`）读它。
   `save_encode` 开头先往前 32 字节填随机数。
 - 标志下标：已读剧本位 `flags[40 + (no >> 3)]`，V 图 `flags[70 + …]`，H 图 `flags[80 + …]`，`flags[101]`、`flags[102]` 另有用途。
-- `fx_406CA0(no, 0)`（`0x406CA0`，764 字节，没写）：`cg_load` / `vis_load` / `state_return` 在 `flags[102]` 或 `a57` 非 0 时调用。
+- `fx_406CA0(no, 0)`（`bgpal.c`）：`cg_load` / `vis_load` / `state_return` 在 `flags[102]` 或 `a57` 非 0 时调用。
 - 文件名：`%03d.SCN`、`V%02d.LFG`、`H%02d.LFG`、`S%02d.LFG`、`C%02x.LFG`、`KZ_VD%02d.P16`。
 - `trans_lines` 里雫那个没初始化指针的 bug 在痕里修了（`dst2 = dst + 399 * 640`），步长也从 8 行变成 2 行。
 - `lfg_decode` 从 `0x4075F0` 开始；`asm.py` 把 `0x407640` 误认成了函数头。
@@ -60,11 +62,15 @@
 
 ## 下一步（按收益排）
 
-1. 差一点的：`save_read`（83%，循环计数器用了 `bx`，原版是 `di`）、`font_load`（99%，`cmp` 操作数顺序）、
-   `in_10`（70%，原版把 `g_window_h` 读了两次，没有合并）。
-2. 上面列的 7 个新过场函数和 `fx_406CA0`。
-3. `bg_load`（`0x4066E0`，65%）、`bg_restore`、`se_play` / `se_load` / `cd_open`（要加信号量）、`str_format_spec`、`rect_fill`、`present_all`、`text_redraw`。
-4. `// ?SYMBOL` / `// ?FUNCTION`（31 个）：先在 `symbols/addrmap.txt` 里找带 `?` 的候选，再用 `xref.py` 确认。
+1. 差一点的（括号里是差异；百分比是 `vary.py` 试出的最好结果，直接跑 `match.py` 会低一些）：`slot_draw`（99%，`y + 56` 和名字指针的寄存器对调）、`quake`（97%，`p->x` 的存放时机和末尾 `g_se_sem` 的读取位置）、
+   `cd_wait`（93%，`mciSendCommand` 和 `g_cd_dev` 的读取顺序）、`slot_menu`（98%，一处 `cmp` 的操作数顺序，纵坐标判断里 `ecx` / `ebp` 对调；
+   要 `--ctx`，文件里现在的写法不带占位，只有 28%）、`str_format_spec`（98%，原版把乘数先放进 `al`）、`in_10`（97%，`ebx` / `edi` 对调）、
+   `font_load`（98%，`cmp` 操作数顺序）、`save_read`（83%，循环计数器用了 `bx`，原版是 `di`）、`pal_fade_to`（88%）、
+   `se_fade`（74%，原版算完音量才读 `g_wave`）。
+2. 还没写的小函数：`0x404640`（画面左右错开）、`0x404700`（按位或叠加）、`0x4056F0`（剧本里的字幕命令，对应 `msg_command`）、
+   `0x408D70`（调色板加偏移）、`0x406360`（缓冲区每像素与 3）。
+3. 从《雫》搬来还差很多的：`text_redraw`、`wait_icon`、`menu_run`、`rclick_menu`、`msg_overlay_step`、`pak_load`、`lfg_decode`、`WinMain`。
+4. `// ?SYMBOL` / `// ?FUNCTION`（23 个）：先在 `symbols/addrmap.txt` 里找带 `?` 的候选，再用 `xref.py` 确认。
 5. 最后是大函数：`0x401000`（4216 字节）、`0x40EC70`（4543）、`0x40C010`（3564）、`0x404780`、`0x404EA0`。
    注意 `port.py` 把 `script_run` 标在了 `0x401000`、`scn_vars_init` 标在了 `0x40C010`，这两个地址是按调用关系猜的，没有核实。
-   `asm.py --todo` 列出还没有源码的 80 个函数。
+   `asm.py --todo` 列出还没有源码的 29 段（有几段是跳转表被误认成的函数头）。

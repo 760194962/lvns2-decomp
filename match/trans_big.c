@@ -2,6 +2,11 @@
 #include "match.h"
 #include "state.h"
 
+/* read again at every use */
+// SYMBOL 0x41DA30 g_window_w
+// SYMBOL 0x41DA32 g_window_h
+extern volatile WORD g_window_w, g_window_h;
+
 // SYMBOL 0x41A580 g_state
 // SYMBOL 0x41DA4C g_skip
 // SYMBOL 0x41D7F0 g_low
@@ -30,7 +35,7 @@ WORD  random_byte(WORD mode);
 
 extern char     g_spiral_out[100], g_spiral_in[100];
 extern BYTE    *g_lock, *g_lock_bits;
-extern WORD     g_view_w, g_view_h, g_window_w, g_window_h;
+extern WORD     g_view_w, g_view_h;
 extern HPALETTE g_hpal;
 
 void buffer_copy(HGLOBAL dst, HGLOBAL src);
@@ -702,7 +707,8 @@ void in_10(void)
     for (i = 1; i <= 16; i++) {
         t = tick_now();
         h = g_window_h * i / 16;
-        StretchDIBits(dc, 0, (g_window_h - h) / 2, g_window_w, h, 0, 0, g_view_w, g_view_h,
+        y = (g_window_h - h) / 2;
+        StretchDIBits(dc, 0, y, g_window_w, h, 0, 0, g_view_w, g_view_h,
                       g_lock_bits, (BITMAPINFO *)g_lock, DIB_PAL_COLORS, SRCCOPY);
         wait_since(t, 3);
     }
