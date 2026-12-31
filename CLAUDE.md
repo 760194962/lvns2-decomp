@@ -1,0 +1,70 @@
+# 接手说明
+
+用中文和用户交流。目标、进度、命令见 `README.md`；这里只写接着做需要知道的事。
+
+## 范围
+
+- 只做 1996 年的 `KIZUATO.EXE`（`E:\Games\Leaf\KIZUATO\KIZUATO.org` 是原版；同目录的 `KIZUATO.EXE` 被 kzhook 改过，不要用）。
+- 不要看、不要检查 CG 图片；只写加载图片的代码，图片由用户自己测试。
+- 不要提交游戏文件、编译器或从中取出的数据（剧本、图片、音乐）。
+- 写法经验先读 `lvns1-decomp/CLAUDE.md` 和 `lvns3-decomp/match/README.md`，这里只记痕特有的部分。
+
+## 本机环境
+
+- Python：`C:\Users\76019\AppData\Local\Python\bin\python.exe`（已装 capstone、pefile）。PATH 里靠前的 `python` 是商店占位程序，不能用。
+- 编译器：`E:\GitHub\lvns1-decomp\MSVC400`。
+- `SIZUKU.EXE` 原版：`E:\Games\Leaf\SIZUKU\SIZUKU.org`。
+
+每次提交前跑一次不带参数的 `match.py`，已匹配的数量不能减少；再更新 README 的进度表。
+
+## 痕和雫的差别（已确认的）
+
+- **存档区 `g_state` 在 `0x41A580`，4206 字节**（雫是 4180）。成员相同但顺序不同，见 `match/state.h`。
+  两份副本在 `0x41C670`（`g_save_a` 指向）和 `0x41B5F0`（`g_save_b` 指向）。校验和在 `+0x3A`，密钥在最后一个字节，算法不变。
+  存档前 32 字节在写盘前填随机数（`save_encode` 开头多了一个循环）。
+- 没有 `chr_count` / `chr_list[8]`，也没有 `chr_load` / `chr_free` / `chr_draw`：痕不缓存立绘，
+  `chr_show(pos, no)`（`0x402B40`）每次直接读 `C%02x.LFG` 画到后台缓冲。
+  多出来的三个字节 `old_r/old_c/old_l`（`0x41A5A5`）其实是**每个位置的层次（0–2，0xFF = 空）**，名字还没改；
+  `chr_order`（`0x402C10`）把层次压紧，`state_return` 按层次 0→2 的顺序重画。
+  清人物时两组一起清：`chr_r = chr_c = chr_l = 0xFF; old_r = old_c = old_l = 0xFF;`
+- 标志从 90 个变成 128 个（`flags[128]`，`0x41A5BC`）。脚本里对 `flags[n]` 的下标要逐个重新核对，不能照搬雫的。
+- **调色板 32 色**：`AnimatePalette(g_hpal, 0, 32, …)`。清屏的填充值是 `0x10`（内联汇编里 `mov eax, 0x10101010`），雫是 0。
+- 存档文件名 `MAX2_%02d.SAV`，封包 `MAX2DATA.PAK`。
+- `pal_mix_nopresent` 在痕里没有单独的一份，`0x413000` 是 `pal_mix`。
+- `cd_stop2`（`0x40A810`）在痕里是真函数：用 `auxSetVolume` 分 32 步把音量降到 0 再停。
+- `scene_clear` 先看 `g_pal_shown`，决定用 `pal_fade_out(1)` 还是 `fade_out(1)`；`fade_out` 多了一个参数。
+- `scene_clear_a` / `scene_clear_b` / `scene_clear_now`（`0x410990` / `0x4109F0` / `0x410EC0`）：`g_state.a57` 为 0 时清缓冲，否则用 16 号色填满。
+- 过场编号从 13 种变成 20 种（`trans_in` / `trans_out` 的 switch）。新增的还没写：
+  `in_13`（`0x403D30`）、`in_wipe(n)`（`0x403FF0`）、`in_18`（`0x404230`）、`in_19`（`0x404510`）、
+  `out_13`（`0x410F50`）、`out_wipe(n)`（`0x411240`）、`out_19`（`0x4114F0`）。
+- CD 和音效各有一个信号量（`g_cd_sem` `0x41D9A8`、`g_se_sem` `0x41D960`），调用 `cd_*` / `se_*` 的地方都包着
+  `WaitForSingleObject` / `ReleaseSemaphore`；CD 的还要 `g_cd_thread++` / `--`（`0x41D872`）。
+- `pal_dim_in`、`fade_out` 多了一个参数（传给 `pal_fade_in` / `pal_fade_out`）；`event.c` 等还没搬的文件里的调用要跟着改。
+- 存档多了时间戳（`+166..+172`，`GetLocalTime`）和 `+174` 的有效标记；`save_info`（`0x40DCD0`）读它。
+  `save_encode` 开头先往前 32 字节填随机数。
+- 标志下标：已读剧本位 `flags[40 + (no >> 3)]`，V 图 `flags[70 + …]`，H 图 `flags[80 + …]`，`flags[101]`、`flags[102]` 另有用途。
+- `fx_406CA0(no, 0)`（`0x406CA0`，764 字节，没写）：`cg_load` / `vis_load` / `state_return` 在 `flags[102]` 或 `a57` 非 0 时调用。
+- 文件名：`%03d.SCN`、`V%02d.LFG`、`H%02d.LFG`、`S%02d.LFG`、`C%02x.LFG`、`KZ_VD%02d.P16`。
+- `trans_lines` 里雫那个没初始化指针的 bug 在痕里修了（`dst2 = dst + 399 * 640`），步长也从 8 行变成 2 行。
+- `lfg_decode` 从 `0x4075F0` 开始；`asm.py` 把 `0x407640` 误认成了函数头。
+- 过场函数里，雫用下标的循环有些在痕里改成了指针（`trans_a`：`for (p = g_dither; p < g_dither + 16; p++)` 一类）。
+
+## 写法上踩过的坑
+
+- **改了文件里的声明（加减 `// SYMBOL`、原型、`extern`）之后，同文件里靠 `ctx_*` 占位对上的函数可能掉回 9x%**
+  （`scn_free`、`trans_in` 都掉过）。改完跑一次全量 `match.py`，掉了的用 `vary.py --ctx 40 文件 函数` 重新定。
+- `vary.py` 匹配后会把选中的写法写回文件；没匹配时 `@{…@}` 留在文件里，用 `tools/strip.py match/*.c` 还原成第一种。
+- `hunt.py` 在部分文件上会崩（`min() iterable argument is empty`），换 `vary.py`。
+- 比较指令操作数顺序反了（`cmp bl, mem` / `cmp mem, bl`）：先试交换 `==` 两边，再试 `--ctx`。
+- 偏移量先存进局部变量再加，才会出 `lea eax, [ecx + eax]`（见 `trans_a`、`trans_a_half`）。
+
+## 下一步（按收益排）
+
+1. 差一点的：`save_read`（83%，循环计数器用了 `bx`，原版是 `di`）、`font_load`（99%，`cmp` 操作数顺序）、
+   `in_10`（70%，原版把 `g_window_h` 读了两次，没有合并）。
+2. 上面列的 7 个新过场函数和 `fx_406CA0`。
+3. `bg_load`（`0x4066E0`，65%）、`bg_restore`、`se_play` / `se_load` / `cd_open`（要加信号量）、`str_format_spec`、`rect_fill`、`present_all`、`text_redraw`。
+4. `// ?SYMBOL` / `// ?FUNCTION`（31 个）：先在 `symbols/addrmap.txt` 里找带 `?` 的候选，再用 `xref.py` 确认。
+5. 最后是大函数：`0x401000`（4216 字节）、`0x40EC70`（4543）、`0x40C010`（3564）、`0x404780`、`0x404EA0`。
+   注意 `port.py` 把 `script_run` 标在了 `0x401000`、`scn_vars_init` 标在了 `0x40C010`，这两个地址是按调用关系猜的，没有核实。
+   `asm.py --todo` 列出还没有源码的 80 个函数。

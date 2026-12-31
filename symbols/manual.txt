@@ -1,0 +1,4 @@
+# SIZUKU address -> KIZUATO address, settled by hand (port.py reads this first)
+418980 41A580 g_state
+41AA40 41C670 g_kept (g_save_a points here)
+4199E0 41B5F0 g_keep_b (g_save_b points here)

@@ -1,0 +1,571 @@
+# SIZUKU address -> KIZUATO address, votes, (other candidates), SIZUKU name
+401980 409D20   5.0 ? 40AC50:5 40AC60:5 nop_401980
+401AF0 40A2D0   5.0   sin_deg
+401B50 40C010   1.0   scn_vars_init
+402A90 40FE30   3.0   trans_out
+402B70 40FF80   3.8   scene_clear
+402BB0 40FFE0   4.8   out_2
+402C86 4100B9   1.0   
+402D31 410167   1.0   
+402DDC 410215   1.0   
+402E8A 4102C6   1.0   
+402F60 4103A0   4.8   out_3
+40309F 4104EC   1.0   
+403160 4105B0   4.8   out_4
+4031B2 410605   1.0   
+403207 41065D   1.0   
+403247 41069D   1.0   
+403287 4106DD   1.0   
+4032C7 41071D   1.0   
+403350 4107B0   4.8   out_5
+4033B6 410819   1.0   
+4033EC 410852   1.0   
+403420 410886   1.0   
+403454 4108BA   1.0   
+403488 4108EE   1.0   
+403580 410A50   4.8   out_8
+4035FC 410ACF   1.0   
+4036A0 410B80   4.8   out_9
+403735 410C18   1.0   
+4037F0 410CE0   4.9   out_10
+403910 410E00   4.6   out_11
+403953 410E46   1.0   
+403A00 40D9F0   5.0   scene_clear2
+403A10 4099C0   5.9   log_view
+403C40 409BF0   5.9   view_load
+403D00 409CB0   7.0   log_add
+403D70 40E0B0   5.6   state_keep_b
+403DA0 40E0E0   4.7   state_keep_a
+403DD0 40E110   2.0   state_return
+403FE0 40E410   4.8   choice
+404150 40E580   4.4 ? 40E690:4 cg_load
+404220 4066E0   1.0   vis_load
+4043A0 40E7A0   9.8   ask_yesno
+404480 40A3F0   6.6   cd_open
+4045B0 40A550   5.0   cd_close
+404600 40A5A0   6.0   cd_poll
+4046A0 40A640   6.4   cd_play
+4047C0 40A760   8.0   cd_play_once
+4047E0 40A780  12.0   cd_stop
+404860 40A800   7.0   cd_pause_mark
+404870 40A810   3.0   cd_stop2
+404880 40A9F0   4.6   se_play
+4049F0 40AB40   8.5   se_stop
+404A50 40ABA0   3.9   se_load
+404AC0 40AC10   6.1   se_free
+404C80 411620   5.6   scn_load
+404E60 411820   4.5   scn_free
+404E90 401000  14.0  40B0A0:1 script_run
+4062A0 402420   1.0   text_redraw
+406580 402700   4.8   wait_icon
+406810 411850  11.0   trans_cut
+406830 411870   8.0   trans_half
+406910 411950   4.3   trans_lines
+406A60 411AB0   4.3   trans_lines_half
+406BF0 411C40   4.7   trans_a
+406C86 411CD1   1.0   
+406D00 411D40   4.6   trans_a_half
+406DB9 411DF4   1.0   
+406E60 411EA0   3.6   trans_b
+406FE0 412010   3.8   trans_b_half
+407220 40E930   1.0   WinMain
+407FD0 40DDC0   4.8   save_read
+408080 40DEA0   2.0   save_write
+408170 40E020   4.9   save_decode
+408260 407E70   6.0   file_load
+408360 407F70   5.0   file_save
+408400 408010   2.0   file_size
+408430 408040   6.0   font_load
+408610 408220   6.0   font_free
+408620 408230   9.8   pak_load
+408980 402C80   1.0   trans_in
+408A70 402DC0   5.0   in_2
+408B66 402EB6   1.0   
+408C1B 402F6B   1.0   
+408CD0 403020   1.0   
+408D88 4030D8   1.0   
+408E50 4031A0   4.9   in_3
+408FB1 40330E   1.0   
+409060 4033C0   5.0   in_4
+4090DB 40343B   1.0   
+40914A 4034AA   1.0   
+40919E 4034FE   1.0   
+4091F2 403552   1.0   
+409246 4035A6   1.0   
+4092D0 403630   5.0   in_5
+409364 4036C4   1.0   
+4093A1 403701   1.0   
+4093E7 403747   1.0   
+40942D 40378D   1.0   
+409473 4037D3   1.0   
+409500 403860   5.0 ? 403870:5 403D20:5 trans_in_a
+409520 403880   5.0   in_8
+4095BC 40391C   1.0   
+409650 4039B0   5.0   in_9
+409705 403A65   1.0   
+4097C0 403B20   3.8   in_10
+4098D0 403C40   5.0   in_11
+40992E 403C9E   1.0   
+409980 403CF0   5.0   trans_in_11
+409C80 412AA0   4.8   pal_dim_in
+409D40 412B60   6.8  413170:1 fade_out
+409E00 412C20   8.6   pal_dim
+409F70 412D90   7.2   pal_undim
+40A0C0 412EE0   5.1   pal_mix_text
+40A1E0 413000   5.0   pal_mix
+40A2E0 413000   4.8   pal_mix_nopresent
+40A3D0 413100   7.0   pal_fade_in
+40A440 413170   7.0   pal_fade_out
+40A4B0 4131E0   5.0   pal_white_in
+40A520 413250   5.0   pal_white_out
+40A5A0 4132D0  22.7   pal_apply
+40A5F0 413320   7.8   pal_black
+40A650 413380   5.0 ? 4133A0:5 pal_save
+40A690 4121B0  29.4   str_format
+40A840 412360   5.5   str_format_spec
+40AA40 412560   5.0   str_format_len
+40AA90 4125B0   1.0   str_format_str
+40ABF0 412710   2.0   str_format_int
+40ADE0 405550   4.6   sound_dialog_proc
+40AF40 4063B0   5.0   mem_init
+40AFA0 406410   7.0   mem_alloc
+40B080 406500  14.0   mem_free
+40B180 406600  76.0  406610:5 406620:5 406630:5 mem_lock
+40B190 406610   3.0   mem_wire
+40B1A0 406620  75.0   mem_unlock
+40B1B0 406630   5.0   mem_unwire
+40B1C0 406640   6.0   mem_lock_once
+40B1F0 406670   4.7   mem_free_all
+40B260 40CE00   4.4   game_init
+40B2F0 40CEC0   4.6   game_free
+40B4D0 40D170  23.0   handle_free
+40B500 40D1A0  16.6   game_exit
+40B560 40D220  10.4   pump_messages
+40B5D0 40D2C0  11.0   random_byte
+40B650 40D340   6.0   input_poll
+40B730 40D420  14.0   pal_copy
+40B770 40D460  23.0   rect_set
+40B790 40D480  24.0   rect_grow
+40B7D0 40D4C0   5.0   rect_union
+40B810 40D500   5.0   rect_copy
+40B830 40D520   1.0   rect_fill
+40B930 40D5C0   8.0   screen_clear_front
+40B990 40D620  18.0  406360:5 buffer_clear
+40B9E0 40D670  20.0   buffer_copy
+40BA50 40D6E0   6.0   rect_copy_buffer
+40BB10 40D7A0   7.0   rect_grab
+40BBF0 40D880   6.5   rect_put
+40BD10 40D9A0  10.4   wait_ticks
+40BD60 40D9F0  43.0   tick_now
+40BD70 40DA00  43.0   wait_since
+40BDB0 40DA40   3.8   wait_since_key
+40BE10 40DAA0  10.0   wait_confirm
+40BE40 40DB00   7.0   mouse_move
+40BEA0 40DB60  10.0   input_clear
+40BEB0 40DB70  71.6   present_all
+40BF90 40DC50   9.0   str_same
+40BFE0 4029A0   9.0   glyph_draw
+40C180 40B540   4.6   rclick_menu
+40C470 40B990   4.0   menu_run
+40D2B0 4057F0   5.0   line_shift
+40D2F4 405834   1.0   
+40D32B 40586B   1.0   
+40D35A 40589A   1.0   
+40D392 4058D2   1.0   
+40D3BC 4058FC   1.0   
+40D3D0 406FA0   5.0   msg_overlay_init
+40D470 407040   1.0   msg_overlay_step
+40D790 4073D0   5.0   cursor_blink
+40D940 407580   7.0   lfg_draw
+40D9B0 407640   4.0  4075F0:1 lfg_decode
+40DE40 407AA0   6.0   lzss_decode
+40DF20 407B80   8.0   lzss_decode_alloc
+40DF90 407BF0   3.8   credits
+40E140 4066E0   1.0   bg_load
+40E360 406900   4.2   bg_restore
+40E460 406A20   7.0   bg_free
+40E480 406A40   4.5   bg_fill
+40E520 406AF0   6.0 ? 406A90:5 raw_to_buffer
+40E580 406B50   8.0   raw_to_buffer_half
+40ECE0 4092A0   3.9   save_screen
+40EE70 4093E0   7.3   bgm_line_show
+40EF60 4094D0   3.5   music_screen
+40F100 409750   5.0   ret_zero
+40F110 409760   5.5   ini_read
+40F300 4133C0   6.0   cinit
+40F330 4133F0   8.0   exit
+40F350 413410   6.0   exit
+40F370 413450   4.0 ? 413430:2 doexit
+40F3F0 4134B0   9.0   initterm
+40F570 413630   5.0   
+40F5A0 413660  11.0   amsg_exit
+40F5CC 41368C   1.0   global_unwind2
+40F5E4 4136A4   1.0   
+40F5EC 4136AC   2.0   unwind_handler
+40F60E 4136CE   3.0   local_unwind2
+40F6A2 413762   2.0   NLG_Notify
+40F6C0 413780   6.0   XcptFilter
+40F820 4138E0   6.0   xcptlookup
+40F850 413910   6.0   ismbblead
+40F870 413930   6.0   x_ismbbtype
+40F8B0 413970   6.0   setenvp
+40F990 413A50   6.0   setargv
+40FA30 413AF0   7.0   parse_cmdline
+40FC10 413CD0   6.0   crtGetEnvironmentStringsA
+40FDB0 413E70   6.0   setmbcp
+40FF90 414050   6.0   getSystemCP
+40FFE0 4140A0   7.0   CPtoLCID
+41002C 4140EC   1.0   
+410040 414100   7.0   setSBCS
+410070 414130   6.0   
+410080 414140   6.0   ioinit
+410260 414320   6.0   heap_init
+410280 414340   1.0   except_handler3
+410360 414420   6.0   FF_MSGBANNER
+4103A0 414460   8.0   NMSG_WRITE
+410590 414650  10.0   free
+4105B0 414670  12.0   malloc
+4105D0 414690   6.0   nh_malloc
+410610 4146D0   6.0   msize
+410630 414710   4.0  4146F0:1 crtMessageBoxA
+4106D0 414790   6.0   strncpy
+4106E2 4147A2   1.0   
+410700 4147C0   7.0   callnewh
+410730 4147F0   7.0   fflush
+410780 414840   7.0   flush
+4107F0 4148B0   6.0   
+410800 4148C0   7.0   flsall
+410870 414930   5.0   initstdio
+410940 414A00   5.0   
+410960 414A20   5.0   strncat
+4109A0 414A60   6.0   commit
+410A10 414AD0   6.0   write
+410C40 414D00   7.0   calloc
+410CA0 414D60   5.0   fcloseall
+410D20 414DE0   6.0   freebuf
+410D60 414E20   6.0   free_osfhnd
+410DF0 414EB0  10.0   get_osfhandle
+410E40 414F00   8.0   dosmaperr
+410EB0 414F70   6.0   lseek
+410F70 415030   6.0   fclose
+411050 415110   5.0   aullrem
+4110D0 415190   6.0   close
+4111A0 415260   5.0   
+4111AC 41526C   1.0   
+412000 416000   1.0   
+413000 417000   1.0   
+413004 417004   1.0   
+413008 417008   1.0   
+413010 417010   1.0   
+413014 417014   1.0   
+41301C 41701C   1.0   
+413020 417020   1.0   
+413024 417024   1.0   
+413058 418328   1.0   
+413448 419408   2.0   g_spiral_out
+413449 419409   2.0   
+4134AC 4182F0   1.0   
+413520 418CC8   1.0   g_text_yesno
+413550 418CF8   1.0   g_yesno_items
+413558 41873C   1.0   g_yesno_flags
+4135F0 418690   2.0   g_str_cd_err
+4135F4 418694   1.0   g_str_cd_busy
+4135F8 418698   1.0   
+413618 4186B8   1.0   
+413620 4186C0   1.0   
+413A48 41946C   1.0   
+413A58 41947C   1.0   
+413A64 417030   1.0   
+413A74 417040   1.0   
+413A88 419488   1.0   g_half_x
+413A90 419490   1.0   g_half_x2
+413A98 419498   2.0   g_dither
+413AB8 4194B8   1.0   g_half_x3
+413AC0 4194C0   1.0   g_half_x4
+413B28 418760   1.0   g_cd_tracks
+413B44 41877C   2.0   g_save_cur
+413B48 418780   3.0   g_save_a
+413B4C 418784   1.0   g_save_b
+413BB8 418840   5.0   g_ini_file
+413BBC 418844   5.0   g_ini_section
+413BC0 418848   1.0   g_ini_key
+413BC4 41884C   1.0   g_ini_music
+413BC8 418850   1.0   g_ini_pcm
+413BCC 418854   1.0   g_ini_skip
+413BD0 418858   1.0   g_ini_low
+413BD4 418860   7.0   g_ini_on
+413BD8 418860   1.0   g_ini_off
+413BE0 418868   6.0   g_pak_name
+413BF0 418878   1.0   
+413C10 418898   1.0   
+413C30 4188B8   1.0 ? 4188A8:1 
+413C40 4188C8   2.0   
+413C70 4188F8   1.0   
+413CF0 4189E8   2.0   g_lfg_nibbles
+413EE4 418730   1.0   
+413F68 418178   2.0   g_pak_key
+413F74 418184   4.0   
+413F88 418198   4.0   
+413FA4 4181B4   5.0   
+413FAC 4181BC   1.0   
+413FBC 4181CC   1.0   
+413FD4 4181E4   1.0   
+413FDC 4181EC   1.0   
+414000 417468   1.0   g_spiral_in
+414001 417469   1.0   
+414062 4174CA   1.0   
+414063 4174CB   1.0   
+414070 4194C8   7.0   
+414078 4194D0   1.0   
+414100 419558   1.0   
+4141EC 41872C   2.0   g_keys_old
+414258 418C40   1.0   g_rclick_items
+414270 418C58   1.0   g_ask_load
+414280 418C68   1.0   g_ask_save
+414290 418C78   1.0   g_ask_back
+4142B0 418C98   1.0   g_ask_title
+4142C8 418CB0   1.0   g_text_saved
+4142E0 4186C8   1.0   g_rclick_flags
+4142E4 4186CC   1.0   
+4142E8 417D88   2.0   
+414308 417DA8   1.0   
+414320 417DC0   1.0   
+414330 417DD0   1.0   
+414350 417DF0   1.0   g_credits_text
+4146F8 418160   1.0   g_credits_bg
+414AB0 418E30   1.0   g_save_done
+414AD8 418E58   1.0   g_save_ask
+414AE8 418E78   1.0   g_music_title
+414AF8 418E88   1.0   g_bgm_line
+414B08 418E98   1.0   g_music_now
+414B18 418EA8   1.0   g_music_pick
+414B28 418EB8   2.0   g_music_by
+414B68 418F18   1.0   g_maker_name
+414BA8 418F60   1.0   g_music_items
+414D10 419108   1.0   g_bgm_title
+414D70 4182B8   1.0   g_bgm_maker
+414DA0 4182EC   1.0   g_music_flags
+414DA4 4195F4  14.0   
+414DA8 4195F8   9.0   
+414DB0 419600   3.0   
+414DB1 419601   1.0   
+414DB4 419604   1.0   
+414DB8 419608   1.0   
+414DBC 41960C   2.0   
+414DC0 419610   1.0   
+414DC4 419614   1.0   
+414DCC 41961C   1.0   
+414DDC 41962C   1.0   
+414DE4 419634   1.0   
+414DEC 41963C   4.0   
+414DF4 419644   1.0   
+414DF8 419648   4.0   
+414DFC 41964C   3.0   
+414E00 419650   2.0   
+414E10 419660   2.0   
+414E18 419668   1.0   
+414E88 4196D8   3.0   
+414E8C 4196DC   2.0   
+414E90 4196E0   1.0   
+414E94 4196E4  10.0   
+414E98 4196E8   3.0   
+414EA0 4196F0   5.0   
+414EA8 4196F8   3.0   
+414EA9 4196F9   8.0   
+414FAC 4197FC   5.0   
+414FB0 419800   3.0   
+414FB8 419808   4.0   
+414FC4 419814   5.0   
+414FC8 419818   1.0   
+414FD0 419820   1.0   
+414FD4 419824   1.0   
+414FD8 419828   1.0   
+414FE0 419830   1.0   
+4150C0 419910   1.0   
+415330 419B80   2.0   
+415334 419B84   2.0   
+4153B8 419C08   2.0   
+4153BC 419C0C   1.0   
+4153E4 419C34   1.0   
+4153E8 419C38   1.0   
+415404 419C54   1.0   
+415408 419C58   1.0   
+41542A 419C7A   1.0   
+415648 419E98   1.0   
+41564C 419E9C   2.0   
+415650 419EA0   2.0   
+415654 419EA4   3.0   
+415658 419EA8   1.0   
+41566C 419EBC   1.0   
+415694 419EE4   2.0   
+4156D8 419F28   1.0   
+4156E8 419F38   1.0   
+415748 419F98   1.0   
+415998 41A1E8   1.0   
+41599C 41A1EC   1.0   
+415B00 41A350   1.0   
+415B34 41A3CC   8.0   g_fmt_out_pos
+415B38 41A3D0   8.0   g_fmt_va
+415B3C 41A3D4  11.0   g_fmt_in_pos
+415B40 41A3BC   3.0   
+415B44 41A378   4.0   g_lfg_width
+415B48 41A37C   1.0   g_lfg_dst_h
+415B4C 41A380   2.0   
+415B54 41A388   3.0   
+415B58 41A38C   2.0   g_lfg_left
+415B5C 41A390   3.0   g_lfg_column
+415B60 41A394   3.0  41A378:1 g_lfg_height
+415B64 41A398   3.0   g_lfg_ring_pos
+415B68 41A39C   2.0   
+415B6C 41A3A0   2.0   
+415B70 41A3A4   9.0   g_lfg_trans
+415B74 41A3A8   5.0   g_lfg_cols
+415B78 41A3AC   4.0   g_lfg_dst
+415B7C 41A3B0   2.0   g_lfg_src
+415B80 41A3B4   6.0   g_lfg_pitch
+415B84 41A3B8   7.0   g_lfg_rows
+415B88 41A3D8   1.0   
+415C8C 41A4DC   1.0   
+415C90 41DB70  11.0   g_lz_ring
+416CA2 41EB82   5.0   g_cursor_shown
+416CA4 41EB84   1.0   g_ov_offset
+416CA6 41EB86   1.0   g_ov_wrapped
+416CA8 41EB88   1.0   g_ov_speed
+416CAA 41EB8A   2.0   g_cursor_on
+416CAC 41EB8C   1.0   g_ov_delay
+416CAE 41EB8E   2.0   g_cursor_glyph
+416CB0 41EB90   5.0   g_cursor_wait
+416CB2 41EB92   1.0   g_ov_left
+416CB4 41EB94   1.0   g_ov_top
+416CB6 41EB96   4.0   g_cursor_x
+416CB8 41EB98   4.0   g_cursor_y
+416CBA 41EB9A   1.0   g_ov_col
+416CBC 41EB9C   1.0   g_ov_shadow
+416CBE 41EB9E   7.0   g_mem_count
+416CC0 41EBA0   6.0   g_mem_table
+416CC4 41EBA4   4.0   
+416CC8 41EBA8   4.0   
+416CD8 41EBB8   1.0   
+416CDC 41EBBC   1.0   
+416CE0 41EBC0   1.0   
+416CE4 41EBC4   1.0   
+4188C0 41A4E0   5.0   g_bpp
+4188C2 41A4E2  14.0   g_fade_steps
+4188CC 41A4EC   6.0   g_music_on
+4188D4 41A4F8   1.0   
+4188D8 41A4FC   1.0   g_mouse_x
+4188DA 41A4FE   2.0   g_mouse_y
+4188E0 41A500   1.0 ? 41D830:1 g_pal_saved
+418940 41A540   9.0   g_font
+41894A 41A54A   2.0   g_rand_used
+41894C 41A54C   8.0   g_scn_event
+418954 41A554   1.0   g_mem_418954
+418960 41A560   4.0   g_knj
+418964 41A564   8.0   g_scn_text
+418968 41A568  12.0   g_cd_mode
+41896C 41A56C   8.0   g_wave
+418970 41A572   1.0   g_keys
+418974 41A574   8.0   g_hpal
+418978 41A578   1.0   g_ov_active
+4189AA 41A5AA   7.0   g_scn_no
+4189AC 41A5A8   2.0   
+4189AE 41A5AB  10.0   g_cd_no
+4189AF 41A5AC   3.0   g_se_no
+4189B0 41A5AD   3.0   g_se_playing
+4189B2 41A5AE   1.0   g_se_loops
+4189B4 41A5B0   1.0   
+4189B6 41A5B2   3.0   
+4189B7 41A5B3   2.0   g_bg_no
+4189B8 41A5B4   1.0 ? 41A5B5:1 
+4189B9 41A5B5   1.0 ? 41A5B4:1 
+4189BB 41A5B6   8.0  41A5A5:2 g_chr_r
+4189BC 41A5A5   7.0  41A5A6:2 41A5B7:1 g_chr_c
+4189BD 41A5A7   9.0  41A5B8:1 g_chr_l
+4189C8 41A5BC   1.0   
+4189D0 41A621   1.0   
+4189D3 41A5E4   2.0   
+4189FB 41A60C   1.0 ? 41A602:1 
+418A05 41A624   1.0   
+418A24 41A63E   8.0   g_menu_x
+418A26 41A640   9.0   g_menu_y
+418A2E 41A648  11.0   g_log_count
+418A30 41A64A   1.0   
+418A31 41A64B   1.0   
+418A32 41A64C   2.0   g_log
+418A33 41A64D   2.0   
+419A28 41B62C   1.0   
+41AA92 41C713   1.0   
+41BA94 41D6E0   7.0   g_bg_image
+41BA98 41D6E8  23.0   g_input_flags
+41BAA0 41D6F0   2.0   g_pal_chr
+41BAE0 41D730   6.0   g_se_data
+41BAE4 41D734  24.0   g_hwnd
+41BAF0 41D740   4.0   g_lock
+41BAF4 41D744   3.0   g_mode
+41BAF8 41D748  74.0   g_front_buffer
+41BAFC 41D74C   3.0   g_se_size
+41BB00 41D750   5.0   g_pak_count
+41BB02 41D752   5.0   g_msg_end
+41BB04 41D754   6.0   g_save_valid
+41BB08 41D75C  23.0   g_pal_shown
+41BB20 41DA60   6.0   g_ini_value
+41BC20 41D770  12.0   g_pal_now
+41BC21 41D771   5.0   
+41BC22 41D772   5.0   
+41BC5C 41D7AC   3.0   
+41BC5D 41D7AD   3.0   
+41BC5E 41D7AE   3.0   
+41BC60 41D7F0   6.0  41D878:1 g_low
+41BC70 41D800   5.0   g_wave_hdr
+41BC74 41D804   1.0   
+41BC78 41D808   1.0   
+41BC80 41D810   1.0   
+41BC84 41D814   2.0   
+41BC88 41D818   1.0   
+41BC8C 41D81C   1.0   
+41BC90 41D820   2.0   g_slot
+41BCA0 41D830  16.0  41A500:1 g_pal_target
+41BCA1 41D831   8.0   
+41BCA2 41D832   8.0   
+41BCDC 41D86C   6.0   
+41BCDD 41D86D   6.0   
+41BCDE 41D86E   6.0   
+41BCE0 41D870   5.0   g_se_on
+41BCE8 41D87C   8.0   g_cd_state
+41BCF0 41D880   2.0   g_wave_fmt
+41BCF2 41D882   1.0   
+41BCF4 41D884   1.0   
+41BCF8 41D888   1.0   
+41BCFC 41D88C   1.0   
+41BCFE 41D88E   1.0   
+41BD00 41D890   1.0   
+41BD02 41D892   2.0   
+41BD03 41D893   1.0   g_keys_hit
+41BD38 41D8C8   6.0   g_cd_loop
+41BD3C 41D8CE   3.0  41D878:1 g_skip_on
+41BD50 41D970   2.0   g_dirty_window
+41BD54 41D974   1.0   
+41BD58 41D978   1.0   
+41BD5C 41D97C   1.0   
+41BD90 41D9B0  71.0   g_dirty_rect
+41BDA4 41DA24  69.0  41D748:4 g_back_buffer
+41BDA8 41DA28   3.0   g_can_skip
+41BDAC 41DA32   1.0   g_window_h
+41BDB0 41DA38  11.0   g_lock_bits
+41BDB4 41DA3C   6.0  41DA30:1 g_view_w
+41BDB6 41DA3E   3.0   g_view_h
+41BDB8 41DA40   5.0   g_lock_pal
+41BDC0 41DA48   7.0   g_cd_dev
+41BDC4 41DA4C  24.0   g_skip
+41BDCA 41DA52   3.0   g_cd_wait
+41BDD0 41DB64   2.0   g_view_no
+41BDD4 41DB68  12.0   g_view_text
+41BDD8 4207A0   8.0   
+41BDDC 4207A4   7.0   
+41CDE0 4217B0   5.0   
+41CDE4 4217B4  12.0   
+41CDF0 4217C0  12.0   
+41CDF4 4217C4   1.0   
+41CEF0 4218C0   5.0   
+41CEF8 4218C8   1.0   
+41CEFC 4218CC   2.0   

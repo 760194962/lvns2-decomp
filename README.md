@@ -1,0 +1,55 @@
+# lvns2-decomp
+
+《痕 -きずあと-》（Leaf）1996 年 Windows 版 `KIZUATO.EXE` 的逐字节匹配反编译，做法与 `lvns1-decomp`（《雫》）相同。
+目标是还原引擎源码，不是移植。2009 年重制版同捆的「痕Origin」不在范围内。
+
+仓库里没有游戏文件，也没有编译器，需要自备：
+
+| | |
+|---|---|
+| `KIZUATO.EXE` | 113,152 字节，SHA-1 `b82d07d70b29a620a6223287ddbb0d9032ca5cc3`（链接于 1996-07-18） |
+| 编译器 | Visual C++ 4.0（链接器 3.0），选项 `/O2 /Gy`，与《雫》相同 |
+
+## 进度
+
+| | 函数 | 字节 |
+|---|---|---|
+| 游戏代码合计（约，函数边界自动识别；`0x4133C0` 起是 C 运行库） | 214 | 73,220 |
+| `match/` 里已匹配 | 102 | 22,176 |
+| `match/` 里已从《雫》搬来、尚未匹配 | 32 | |
+| `match/` 里标着 `// ?FUNCTION` 的（还没找到在痕里的地址，或痕里没有） | 31 | |
+| 还没有任何源码（`asm.py --todo`） | 80 | 29,975 |
+
+「匹配」指机器码相同，并且每个调用目标和全局变量地址都正确。
+
+## 用法
+
+```
+pip install capstone pefile
+python tools/match.py --vc <MSVC400> --exe KIZUATO.EXE                     # 全部重新编译并比较
+python tools/match.py --vc <MSVC400> --exe KIZUATO.EXE -d 函数 match/x.c   # 看某个函数的差异
+python tools/asm.py   --exe KIZUATO.EXE --todo                             # 还没写的函数
+python tools/asm.py   --exe KIZUATO.EXE 40CF30                             # 带名字的反汇编
+python tools/xref.py  --exe KIZUATO.EXE 41A580 41A650                      # 谁访问了这段地址
+python tools/vary.py / hunt.py / spread.py                                 # 同 lvns1-decomp
+python tools/moveout.py match/x.c 函数 best.c                              # hunt.py 对上后，把函数拆成单独的文件
+python tools/strip.py match/*.c                                            # vary.py 没对上时，把残留的 @{…@} 还原成第一种写法
+```
+
+与《雫》对照用的两个工具（需要 `SIZUKU.EXE` 和 `lvns1-decomp`）：
+
+```
+python tools/pair.py --exe KIZUATO.EXE --sizuku SIZUKU.EXE --lvns1 <lvns1-decomp> > symbols/pair.txt
+python tools/port.py --exe KIZUATO.EXE --sizuku SIZUKU.EXE --lvns1 <lvns1-decomp>   # 重新生成 symbols/addrmap.txt
+```
+
+`port.py --write` 会用《雫》的源码覆盖 `match/`，只在建仓时用过一次，**不要再用**。
+
+## 目录
+
+- `match/`：C 源码。`// FUNCTION 0x地址` 标在函数前，`// SYMBOL 0x地址 名字` 声明外部符号；
+  `// ?FUNCTION`、`// ?SYMBOL` 后面还是《雫》的地址，表示在痕里的地址没定下来。
+- `symbols/pair.txt`：痕的每个函数在《雫》里最像的函数和相似度。
+- `symbols/addrmap.txt`：《雫》地址 → 痕地址，由成对函数逐条指令对齐得出；带 `?` 的有歧义。`manual.txt` 是手工定的。
+- `symbols/functions.csv`、`globals.csv`、`crt.txt`：名字。沿用《雫》的，是推测的，不是原作者的。
+- `CLAUDE.md`：接手说明。
