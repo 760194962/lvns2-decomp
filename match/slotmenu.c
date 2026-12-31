@@ -1,4 +1,8 @@
 /* Picking one of the three save slots */
+extern int zp0,zp1,zp2,zp3,zp4,zp5,zp6,zp7,zp8,zp9,zp10,zp11,zp12,zp13,zp14;
+#include <windows.h>
+#include <mmsystem.h>
+extern int zq0,zq1,zq2,zq3,zq4,zq5,zq6,zq7,zq8,zq9,zq10,zq11,zq12,zq13,zq14,zq15,zq16,zq17,zq18,zq19,zq20,zq21,zq22,zq23,zq24,zq25,zq26,zq27,zq28,zq29,zq30;
 #include "match.h"
 #include "state.h"
 
@@ -26,12 +30,18 @@ typedef struct {
     BYTE month, day, hour, minute, second, scene, valid;
 } SaveInfo;
 
+
+
+
+#define SCALE_X(v) ((v) * g_window_w / g_view_w)
+#define SCALE_Y(v) ((v) * g_window_h / g_view_h)
+
+
 extern BYTE *g_slot_names[], *g_slot_titles[];
 extern BYTE  g_slot_empty[], g_slot_saved[], g_text_date[], g_text_time[], g_text_end[];
 extern BYTE  g_slot, g_input_flags, g_pal_shown;
 extern WORD  g_low2, g_mouse_x, g_mouse_y, g_view_w, g_view_h;
 extern volatile WORD g_window_w, g_window_h;    /* read again at every use */
-
 void  rect_fill(HGLOBAL h, short x0, short y0, short x1, short y1, short col);
 void  rect_set(RECT *r, int x0, int y0, int x1, int y1);
 BYTE *script_run(short x, short y, BYTE *text, WORD col, WORD shadow, int a, int b);
@@ -42,23 +52,20 @@ void  mouse_move(WORD x, WORD y);
 void  wait_ticks(short n);
 void  pal_dim_in(short n);
 void  input_clear(void);
-
 void  slot_draw(short no, SaveInfo *info, WORD col, short shadow);
 
-#define SCALE_X(v) ((v) * g_window_w / g_view_w)
-#define SCALE_Y(v) ((v) * g_window_h / g_view_h)
-
-extern int ctx_slot_menu_0,ctx_slot_menu_1,ctx_slot_menu_2;
+extern int p_0;
 // FUNCTION 0x40B0A0
 short slot_menu(short kind)
 {
     WORD x;
     short sel;
-    RECT rc[3];
     short prev;
     short i;
+    RECT rc[3];
     WORD y;
     SaveInfo info[3];
+
 
 
     script_run(64, 8, g_slot_titles[kind], 15, 0, 0, 0);

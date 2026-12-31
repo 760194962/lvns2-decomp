@@ -18,6 +18,13 @@
 
 typedef struct { BYTE r, g, b, f; } Pal;
 
+
+
+#define LOW(w) ((BYTE)(w))
+#define CD(call) { g_cd_thread++; WaitForSingleObject(g_cd_sem, INFINITE); call; ReleaseSemaphore(g_cd_sem, 1, 0); g_cd_thread--; }
+#define SE(call) { WaitForSingleObject(g_se_sem, INFINITE); call; ReleaseSemaphore(g_se_sem, 1, 0); }
+
+
 extern State   g_kept;
 extern HGLOBAL g_scn_text;
 extern WORD    g_msg_end, g_input_flags, g_low, g_skip_on, g_can_skip, g_cd_thread;
@@ -25,7 +32,6 @@ extern BYTE    g_pal_shown, g_text_speed;
 extern int     g_cd_mode;
 extern HANDLE  g_cd_sem, g_se_sem;
 extern Pal     g_pal_target[16];
-
 void *mem_lock_once(HGLOBAL h);
 void  wait_ticks(short n), wait_confirm(void), input_clear(void);
 void  present_all(RECT *r);
@@ -48,31 +54,27 @@ void  glyph_draw(short x, short y, short no, WORD col, WORD shadow);
 void  msg_redraw(BYTE *end);
 short wait_icon(short x, short y, short glyph, WORD col, WORD shadow, int allow);
 
-#define LOW(w) (*(BYTE *)&(w))
-#define CD(call) { g_cd_thread++; WaitForSingleObject(g_cd_sem, INFINITE); call; ReleaseSemaphore(g_cd_sem, 1, 0); g_cd_thread--; }
-#define SE(call) { WaitForSingleObject(g_se_sem, INFINITE); call; ReleaseSemaphore(g_se_sem, 1, 0); }
-
+extern int p_0,p_1;
 // FUNCTION 0x401000
 BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, int scenario)
 {
+    WORD v2;
     WORD wrapped;
-    WORD b;
+    BYTE typing;
+    WORD v1;
     BYTE speed;
     Pal save[16];
-    BYTE typing;
-    BYTE no_skip;
-    WORD v;
-    short i;
-    WORD a;
-    BYTE *mes;
     WORD c;
-    WORD w;
-
+    WORD v4;
+    BYTE *mes;
+    WORD v3;
+    BYTE no_skip;
+    short i;
 
 
     input_clear();
     if (scenario) {
-        mes = mem_lock_once(g_scn_text);
+        mes = (BYTE *)mem_lock_once(g_scn_text);
         g_kept.text_off = g_state.text_off = p - mes;
         g_kept.menu_x = left;
         g_kept.menu_y = top;
@@ -100,7 +102,7 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
         if (c == 0xAF)
             break;
         if (c >= 0x20) {
-            switch ((BYTE)c) {
+            switch (LOW(c)) {
             case 0x26:
                 wait_confirm();
                 break;
@@ -125,41 +127,47 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
             case 0x36:
                 vis_load(*p++);
                 break;
-            case 0x37:
-                v = *p++;
-                w = *p++;
-                chr_show((BYTE)v, w);
+            case 0x37: {
+                WORD a, b;
+
+                a = *p++;
+                b = *p++;
+                chr_show(a, b);
                 break;
-            case 0x38:
-                v = *p++;
-                w = *p++;
-                switch (v) {
+            }
+            case 0x38: {
+                WORD a, b;
+
+                a = *p++;
+                b = *p++;
+                switch (a) {
                 case 0:
-                    if (w == 0)
+                    if (b == 0)
                         trans_cut();
                     else
-                        trans_half((BYTE)(w - 1));
+                        trans_half(b - 1);
                     break;
                 case 1:
-                    if (w == 0)
+                    if (b == 0)
                         trans_lines();
                     else
-                        trans_lines_half((BYTE)(w - 1));
+                        trans_lines_half(b - 1);
                     break;
                 case 2:
-                    if (w == 0)
+                    if (b == 0)
                         trans_a();
                     else
-                        trans_a_half((BYTE)(w - 1));
+                        trans_a_half(b - 1);
                     break;
                 case 3:
-                    if (w == 0)
+                    if (b == 0)
                         trans_b();
                     else
-                        trans_b_half((BYTE)(w - 1));
+                        trans_b_half(b - 1);
                     break;
                 }
                 break;
+            }
             case 0x39:
                 trans_in(*p++);
                 break;
@@ -201,7 +209,7 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                 break;
             case 0x66:
                 for (i = 0; i < 16; i++)
-                    g_pal_target[i].r = g_pal_target[i].g = g_pal_target[i].b = 255;
+                    g_pal_target[i].r = g_pal_target[i].g = g_pal_target[i].b = 0xFF;
                 pal_apply();
                 g_pal_shown = 2;
                 break;
@@ -253,11 +261,14 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
             case 0xA1:
                 SE(se_free());
                 break;
-            case 0xA2:
-                v = *p++;
-                w = *p++ * 20;
-                SE(se_play(v, w));
+            case 0xA2: {
+                WORD a, b;
+
+                a = *p++;
+                b = *p++;
+                SE(se_play(a, b * 20));
                 break;
+            }
             case 0xA3:
                 SE(se_stop());
                 break;
@@ -273,8 +284,8 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                 break;
             case 0xB0:
                 if (!wrapped) {
-                    g_state.menu_x = left;
                     g_state.menu_y += 30;
+                    g_state.menu_x = left;
                 }
                 break;
             case 0xB1:
@@ -282,24 +293,32 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                 if (!wrapped)
                     g_state.menu_y += 30;
                 break;
-            case 0xB2:
+            case 0xB2: {
+                WORD a;
+
                 if (!g_low) {
                     present_all(&g_dirty_rect);
-                    i = wait_icon(g_state.menu_x, g_state.menu_y, 0xDF, g_state.col, g_state.shadow, scenario);
+                    a = wait_icon(g_state.menu_x, g_state.menu_y, 223, g_state.col, g_state.shadow, scenario);
                     if (g_msg_end)
-                        return 0;
-                    if (i)
-                        msg_redraw(--p);
+                        return NULL;
+                    if (a) {
+                        p--;
+                        msg_redraw(p);
+                    }
                     typing = 1;
                 }
                 break;
-            case 0xB3:
+            }
+            case 0xB3: {
+                WORD a;
+
                 present_all(&g_dirty_rect);
-                i = wait_icon(g_state.menu_x, g_state.menu_y, 0xE2, g_state.col, g_state.shadow, scenario);
+                a = wait_icon(g_state.menu_x, g_state.menu_y, 226, g_state.col, g_state.shadow, scenario);
                 if (g_msg_end)
-                    return 0;
-                if (i) {
-                    msg_redraw(--p);
+                    return NULL;
+                if (a) {
+                    p--;
+                    msg_redraw(p);
                 } else {
                     typing = 1;
                     if (scenario) {
@@ -311,11 +330,14 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                     }
                 }
                 break;
+            }
             case 0xB4:
-                g_state.col = *p++;
+                g_state.col = *p;
+                p++;
                 break;
             case 0xB5:
-                g_state.shadow = *p++;
+                g_state.shadow = *p;
+                p++;
                 break;
             case 0xB6:
                 speed = *p++;
@@ -327,12 +349,12 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                 no_skip = 1;
                 break;
             case 0xB9:
-                left = g_state.menu_x = *p++ * 8;
+                left = g_state.menu_x = *p++ << 3;
                 break;
             case 0xBA:
-                v = *p++;
-                v += *p++ << 8;
-                g_state.menu_y = v;
+                v1 = *p++;
+                v1 += *p++ << 8;
+                g_state.menu_y = v1;
                 break;
             case 0xBB:
                 present_all(&g_dirty_rect);
@@ -352,30 +374,34 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
             case 0xBC:
                 quake();
                 break;
-            case 0xBD: case 0xBE: case 0xBF: case 0xC0:
-                a = *p++;
-                v = *p++;
-                w = *p++;
-                if (c == 0xBD && g_state.a54 == LOW(a))
+            case 0xBD:
+            case 0xBE:
+            case 0xBF:
+            case 0xC0:
+                v4 = *p++;
+                v3 = *p++;
+                v1 = *p++;
+                if (c == 0xBD && (BYTE)v4 == g_state.a54)
                     break;
-                if (c == 0xBF && g_state.a56 == LOW(a))
+                if (c == 0xBF && (BYTE)v4 == g_state.a56)
                     break;
-                if (c == 0xC0 && g_state.cg_no == LOW(a))
+                if (c == 0xC0 && (BYTE)v4 == g_state.cg_no)
                     break;
                 trans_cut();
-                if (v != 0 && v != 11)
+                if (v3 != 0 && v3 != 11)
                     pal_undim();
-                if (v != 0xFF && v != 18)
-                    trans_out(v);
+                if (v3 != 0xFF && v3 != 18)
+                    trans_out(v3);
                 switch (c) {
-                case 0xBD: case 0xBE:
-                    bg_load((BYTE)a);
+                case 0xBD:
+                case 0xBE:
+                    bg_load((BYTE)v4);
                     break;
                 case 0xBF:
-                    vis_load(LOW(a));
+                    vis_load((BYTE)v4);
                     break;
                 case 0xC0:
-                    cg_load(LOW(a));
+                    cg_load((BYTE)v4);
                     break;
                 }
                 if (g_cd_mode == 2) {
@@ -384,88 +410,92 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                         CD(cd_play(g_state.flags[100]));
                 }
                 g_state.flags[100] = 0;
-                if (w != 0xFF)
-                    trans_in(w);
-                if (a)
+                if (v1 != 0xFF)
+                    trans_in(v1);
+                if (v4 != 0)
                     wait_ticks(60);
                 pal_dim();
                 msg_redraw(p);
                 input_clear();
                 break;
-            case 0xC1: case 0xC2: case 0xC3:
-                v = *p++;
-                w = v & 3;
-                a = *p++;
-                v >>= 2;
-                if (c != 0xC3 && (&g_state.chr_r)[w] == LOW(a))
+            case 0xC1:
+            case 0xC2:
+            case 0xC3:
+                v1 = *p++;
+                v4 = v1 & 3;
+                v1 >>= 2;
+                v3 = *p++;
+                if (c != 0xC3 && (&g_state.chr_r)[v4] == (BYTE)v3)
                     break;
                 trans_cut();
-                if (a != 0xFF)
+                if (v3 != 0xFF)
                     pal_undim();
                 if (c == 0xC3) {
-                    v = 1;
+                    v1 = 1;
                     bg_restore(0);
                 }
                 if (c == 0xC1)
-                    bg_restore((BYTE)(w + 1));
-                chr_show((BYTE)w, a);
-                if (v == 0)
-                    trans_a_half((BYTE)w);
+                    bg_restore(v4 + 1);
+                chr_show(v4, v3);
+                if (!v1)
+                    trans_a_half(v4);
                 else
                     trans_a();
                 wait_ticks(30);
-                if (a != 0xFF)
+                if (v3 != 0xFF)
                     pal_dim();
                 msg_redraw(p);
                 input_clear();
                 break;
             case 0xC4:
-                b = *p++;
+                v2 = *p++;
                 c = *p++;
-                a = *p++;
-                w = *p++;
-                v = *p++;
+                v4 = *p++;
+                v3 = *p++;
+                v1 = *p++;
                 trans_cut();
-                if (w != 0 && w != 11)
+                if (v3 != 0 && v3 != 11)
                     pal_undim();
-                if (w != 0xFF)
-                    trans_out(w);
-                bg_load((BYTE)a);
-                chr_show((BYTE)b, c);
+                if (v3 != 0xFF)
+                    trans_out(v3);
+                bg_load(v4);
+                chr_show(v2, c);
                 if (g_cd_mode == 2) {
                     CD(cd_stop2());
                     if (g_state.flags[100])
                         CD(cd_play(g_state.flags[100]));
                 }
                 g_state.flags[100] = 0;
-                if (v != 0xFF)
-                    trans_in(v);
+                if (v1 != 0xFF)
+                    trans_in(v1);
                 wait_ticks(60);
                 pal_dim();
                 msg_redraw(p);
                 input_clear();
                 break;
-            case 0xC5: case 0xC6:
+            case 0xC5:
+            case 0xC6:
                 trans_cut();
                 pal_undim();
                 bg_restore(0);
                 if (c == 0xC5) {
                     for (i = 0; i < 3; i++) {
-                        v = *p++;
-                        w = *p++;
-                        c = v & 3;
-                        v >>= 2;
-                        chr_show((BYTE)c, w);
-                        if (v == 0)
-                            trans_a_half((BYTE)c);
+                        v1 = *p++;
+                        v4 = v1;
+                        v4 &= 3;
+                        v1 >>= 2;
+                        v3 = *p++;
+                        chr_show(v4, v3);
+                        if (!v1)
+                            trans_a_half(v4);
                         else
                             trans_a();
                     }
                 } else {
                     for (i = 0; i < 3; i++) {
-                        v = (BYTE)(*p++ & 3);
-                        w = *p++;
-                        chr_show((BYTE)v, w);
+                        v4 = *p++ & 3;
+                        v3 = *p++;
+                        chr_show(v4, v3);
                     }
                     trans_a();
                 }
@@ -479,8 +509,10 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                 break;
             case 0xC8:
                 g_state.flags[117] = 1;
-                g_state.flags[118] = *p++;
-                g_state.flags[119] = *p++;
+                g_state.flags[118] = *p;
+                p++;
+                g_state.flags[119] = *p;
+                p++;
                 break;
             case 0xC9:
                 msg_redraw(p);
@@ -493,8 +525,10 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
                 break;
             case 0xCC:
                 g_state.flags[120] = 1;
-                g_state.flags[121] = *p++;
-                g_state.flags[122] = *p++;
+                g_state.flags[121] = *p;
+                p++;
+                g_state.flags[122] = *p;
+                p++;
                 break;
             case 0xCD:
                 claw_2();
@@ -506,8 +540,8 @@ BYTE *script_run(WORD left, WORD top, BYTE *p, WORD col, WORD shadow, int type, 
             wrapped = 0;
             if (g_state.menu_x >= 592) {
                 g_state.menu_y += 30;
-                g_state.menu_x = left;
                 wrapped = 1;
+                g_state.menu_x = left;
             }
             if (c) {
                 if (c == 0x1FFF)

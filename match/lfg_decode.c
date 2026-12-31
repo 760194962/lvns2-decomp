@@ -1,27 +1,35 @@
-/* Files out of MAX_DATA.PAK, and the LEAFCODE picture decoder */
+/* The LEAFCODE picture decoder */
 #include "match.h"
+// SYMBOL 0x417DA0 g_lfg_magic
 
-// SYMBOL 0x418868 g_pak_name
-// SYMBOL 0x41DA60 g_ini_value
-// SYMBOL 0x418178 g_pak_key
-// SYMBOL 0x41D750 g_pak_count
-// SYMBOL 0x41A540 g_font
-// SYMBOL 0x41D830 g_pal_target
-// ?SYMBOL 0x414300 g_lfg_magic
-// SYMBOL 0x4189E8 g_lfg_nibbles
-// SYMBOL 0x41DB70 g_lz_ring
 // SYMBOL 0x41A378 g_lfg_width
 // SYMBOL 0x41A37C g_lfg_dst_h
 // SYMBOL 0x41A38C g_lfg_left
 // SYMBOL 0x41A390 g_lfg_column
 // SYMBOL 0x41A394 g_lfg_height
 // SYMBOL 0x41A398 g_lfg_ring_pos
-// SYMBOL 0x41A3A4 g_lfg_trans
+// SYMBOL 0x406410 mem_alloc
+// SYMBOL 0x4121B0 str_format
+// SYMBOL 0x41D750 g_pak_count
+// SYMBOL 0x408010 file_size
+// SYMBOL 0x40D460 rect_set
 // SYMBOL 0x41A3A8 g_lfg_cols
-// SYMBOL 0x41A3AC g_lfg_dst
-// SYMBOL 0x41A3B0 g_lfg_src
 // SYMBOL 0x41A3B4 g_lfg_pitch
 // SYMBOL 0x41A3B8 g_lfg_rows
+// SYMBOL 0x41A540 g_font
+// SYMBOL 0x40D1A0 game_exit
+// SYMBOL 0x406500 mem_free
+// SYMBOL 0x41D830 g_pal_target
+// SYMBOL 0x41A3AC g_lfg_dst
+// SYMBOL 0x41A3B0 g_lfg_src
+// SYMBOL 0x41A3A4 g_lfg_trans
+// SYMBOL 0x418868 g_pak_name
+// SYMBOL 0x41DA60 g_ini_value
+// SYMBOL 0x418178 g_pak_key
+// SYMBOL 0x4189E8 g_lfg_nibbles
+// SYMBOL 0x41DB70 g_lz_ring
+// SYMBOL 0x41D734 g_hwnd
+// SYMBOL 0x41D9B0 g_dirty_rect
 
 #define RING_SIZE 4113
 
@@ -48,22 +56,24 @@ typedef struct {
 #define ERR_DATA    "\203f\201[\203^\210\331\217\355\202\305\202\267"  /* データ異常です */
 #define ERR_MODE "\224\361\221\316\211\236\202\314\203o\201[\203W\203\207\203\223\202\305\202\267"  /* 非対応のバージョンです */
 
-HGLOBAL mem_alloc(DWORD size, char *tag);
-extern BYTE   *g_lfg_dst, *g_lfg_src, g_lfg_trans;
-extern HGLOBAL g_font;
+
+
+int     file_size(HFILE f);
+extern WORD    g_pak_count;
+void    game_exit(char *msg);
 void    rect_set(RECT *r, int x0, int y0, int x1, int y1);
-extern int     g_lfg_cols, g_lfg_pitch, g_lfg_rows;
 extern char    g_pak_name[], g_ini_value[], g_lfg_magic[];
+void    str_format(char *out, char *fmt, ...);
+extern int     g_lfg_cols, g_lfg_pitch, g_lfg_rows;
+int     mem_free(HGLOBAL h);
+extern HGLOBAL g_font;
+extern BYTE    g_pak_key[], g_lfg_nibbles[], g_lz_ring[RING_SIZE];
+extern BYTE   *g_lfg_dst, *g_lfg_src, g_lfg_trans;
+HGLOBAL mem_alloc(DWORD size, char *tag);
 extern Pal     g_pal_target[16];
 extern int     g_lfg_width, g_lfg_dst_h, g_lfg_left, g_lfg_column, g_lfg_height, g_lfg_ring_pos;
-void    game_exit(char *msg);
-extern WORD    g_pak_count;
-int     mem_free(HGLOBAL h);
-void    str_format(char *out, char *fmt, ...);
-int     file_size(HFILE f);
-extern BYTE    g_pak_key[], g_lfg_nibbles[], g_lz_ring[RING_SIZE];
 
-extern int ctx_lfg_decode_0,ctx_lfg_decode_1,ctx_lfg_decode_2,ctx_lfg_decode_3,ctx_lfg_decode_4,ctx_lfg_decode_5;
+extern int p_0,p_1,p_2,p_3,p_4,p_5,p_6,p_7,p_8,p_9,p_10,p_11,p_12,p_13,p_14,p_15,p_16,p_17,p_18,p_19,p_20,p_21,p_22,p_23,p_24,p_25,p_26,p_27,p_28,p_29,p_30;
 // FUNCTION 0x4075F0
 int lfg_decode(BYTE *dst, WORD *index, BYTE *img, short dst_w, short dst_h, short x, short y, int use_offset)
 {
@@ -82,14 +92,12 @@ int lfg_decode(BYTE *dst, WORD *index, BYTE *img, short dst_w, short dst_h, shor
         }
     }
     for (i = 0; i < 24; i++) {
-        rgb[i * 2] = img[i + 8] & 0xF0;
-        rgb[i * 2 + 1] = img[i + 8] << 4;
+        rgb[i * 2] = img[i + 8] >> 4;
+        rgb[i * 2 + 1] = img[i + 8] & 0x0F;
     }
     for (i = 0; i < 16; i++) {
-        for (j = 0; j < 3; j++) {
-            if (0 < rgb[i * 3 + j])
-                rgb[i * 3 + j] += 15;
-        }
+        for (j = 0; j < 3; j++)
+            rgb[i * 3 + j] = rgb[i * 3 + j] * 255u / 15;
         g_pal_target[i].r = rgb[i * 3];
         g_pal_target[i].g = rgb[i * 3 + 1];
         g_pal_target[i].b = rgb[i * 3 + 2];

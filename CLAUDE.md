@@ -51,6 +51,11 @@
 - `lfg_decode` 从 `0x4075F0` 开始；`asm.py` 把 `0x407640` 误认成了函数头。
 - 过场函数里，雫用下标的循环有些在痕里改成了指针（`trans_a`：`for (p = g_dither; p < g_dither + 16; p++)` 一类）。
 
+- 开场：`opening_movie`（`0x404780`，`opmovie.c`）调用 `opening_clouds`（`0x404EA0`）三次，参数为 1 的那次最后进标题画面。
+  标题图是 `TITLE.LFG`、`TITLE2.LFG`、`TITLE2_.LFG`；`OP*W.SDT` 解压后由 `slide_in` / `overlay_or` 画出来。
+- 波纹字幕 `text_show_a` / `text_show_b`（`wavetext.c`）：雫的三个函数在痕里合成两个，参数是 `(id, in, out)`。
+  `in` / `out`：0 = 直接，1 = 调色板渐变，2 = 波幅渐变。a 是左右摆，b 是上下摆。
+
 ## 剧本的文字命令（已确认）
 
 - **`0x401000` 就是 `script_run`**（文字解释器，`msgrun.c`）。命令是二进制字节，和 To Heart（`lvns3-decomp/match/msgrun.c`）同一套，
@@ -69,23 +74,29 @@
 
 - **改了文件里的声明（加减 `// SYMBOL`、原型、`extern`）之后，同文件里靠 `ctx_*` 占位对上的函数可能掉回 9x%**
   （`scn_free`、`trans_in` 都掉过）。改完跑一次全量 `match.py`，掉了的用 `vary.py --ctx 40 文件 函数` 重新定。
+- `opening_clouds` 必须单独成文件，而且要留着没用到的 `hi` / `lo` 两个局部变量，否则调色板下标的 `ecx` / `esi` 会对调。
+- `f(mem_lock(h), "…")` 会先压字符串再调用 `mem_lock`；原版多半是先存进局部变量（`p = mem_lock(h);`）。
+- 循环计数器清零的位置（`x = 0;` 写在哪一句后面）影响寄存器分配和 `xor` 的位置，对不上时逐个位置试。
 - `vary.py` 匹配后会把选中的写法写回文件；没匹配时 `@{…@}` 留在文件里，用 `tools/strip.py match/*.c` 还原成第一种。
 - `hunt.py` 在部分文件上会崩（`min() iterable argument is empty`），换 `vary.py`。
 - 比较指令操作数顺序反了（`cmp bl, mem` / `cmp mem, bl`）：先试交换 `==` 两边，再试 `--ctx`。
 - 偏移量先存进局部变量再加，才会出 `lea eax, [ecx + eax]`（见 `trans_a`、`trans_a_half`）。
+- **番外編（`saorin-decomp/lvnsx`，已全部匹配）的源码离痕最近**：换上痕的名字和 CD / SE 信号量的宏，多数函数直接就对上。对不上时先看它。
+- 编译器会删掉的代码也影响寄存器分配：`save_read` 里 `if (size == 4206)` 内又判断了一次 `if (size != 4206)`。
+- 只差寄存器或读取顺序时，编译器是按符号和临时变量的编号（模 32）取舍的，用 `tools/pads.py` 搜：
+  `#include <windows.h>` 之前的未用声明影响 Windows 函数的编号，它和 `match.h` 之间的影响 `g_hwnd` 一类。
+  `switch (0) { case 0: ; }` 不出代码，但多占一个临时变量（见 `window_proc.c`）。`extern` 的先后会决定 `cmp` 的操作数顺序。
+- 没用到的局部变量按大小起作用：`cd_wait` 要留着 `char unused[16]`。
+- 被调函数原型里参数的符号也影响调用处：`slot_draw` 要把 `script_run` 声明成 `(…, WORD col, short shadow, …)`。
+- 循环里重复的子式先存进变量才对：`pal_fade_to` 的 `k = g_fade_steps - i;` 写在 `t = tick_now();` 之后。
+- `pads.py`、`hunt.py` 的输出只含目标函数，直接覆盖会丢掉同文件的其他函数：先拆成单独的文件。
 
-## 下一步（按收益排）
+## 现状
 
-1. `script_run`（4216 字节，95%）：长度和指令都对，只差 `esi` / `edi` 整体对调（原版 `p` 在 `esi`，`top` 和 `v` 在 `edi`）。
-   声明的顺序和个数、初始化语句的顺序、单独替换各段里的变量名都试过，翻不过来。
-   已知删掉 `0xBD`–`0xC0` 段或 `0xC5` / `0xC6` 段就会翻转；把 `0xC5` 段的变量改成块内声明（To Heart 就是这样写的）也会翻转，
-   但多数写法会让 `ReleaseSemaphore` 的地址进 `ebp`。应当从这两段的变量归属接着找。
-2. 差一点的：`slot_menu`（99%，鼠标坐标 `cmp` 的操作数顺序，纵坐标判断里 `ecx` / `ebp` 对调）、
-   `quake`（97%，`x` 的存放时机和末尾 `g_se_sem` 的读取位置）、`cd_wait`（93%，`mciSendCommand` 和 `g_cd_dev` 的读取顺序）、
-   `slot_draw`（92%，`y + 56` 和名字指针的寄存器对调）、`pal_fade_to`（88%）、
-   `save_read`（64%，原版循环计数器单独用 `di`，且和 0 比较时没有借用 `bx`）。
-3. 从《雫》搬来还差很多的：`msg_overlay_step`、`pak_load`、`lfg_decode`、`WinMain`。
-4. `// ?SYMBOL` / `// ?FUNCTION`（21 个）：先在 `symbols/addrmap.txt` 里找带 `?` 的候选，再用 `xref.py` 确认。
-5. 还没有源码的：`text_show_a`（`0x405E60`）、`text_show_b`（`0x405910`，都由 `msg_command` 调用）、`0x404780`、`0x404EA0`、
-   `0x4085B0`、`0x40EC70`（4543 字节）。`0x40C010`（3564 字节）标成 `scn_vars_init` 是按调用关系猜的，没有核实。
-   `asm.py --todo` 列出 21 段（有几段是跳转表被误认成的函数头，`0x4122F0`–`0x412800` 是格式化函数的片段）。
+游戏代码区已全部对上（见 README 的进度表）。`0x40C010` 确认是 `event_run`（事件剧本解释器，`event.c`），
+`0x40EC70` 是 `window_proc`，`0x4085B0` 是 `game_main`，在 `game_thread`（`0x40E880`）里跑。
+
+- `asm.py --todo` 还会列出 9 段（`0x402D10`、`0x407640`、`0x40B970`、`0x4114E0`、`0x4122F0`–`0x412800`），
+  都是跳转表或函数中间被误认成的函数头，不是漏掉的函数。
+- `// ?FUNCTION`（11 个）是痕里没有的《雫》函数；`// ?SYMBOL` 只出现在已匹配函数用不到的声明上。
+- 能做的后续：给还叫 `fx_406CA0`、`old_r` 一类的名字定名；把 `match/` 和共用的函数连成能运行的程序。

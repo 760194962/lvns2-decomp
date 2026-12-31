@@ -12,7 +12,7 @@
 // SYMBOL 0x41A568 g_cd_mode
 // SYMBOL 0x41DA4E g_scn_first
 // SYMBOL 0x41D752 g_msg_end
-// SYMBOL 0x40C010 scn_vars_init
+// SYMBOL 0x40C010 event_run
 // ?SYMBOL 0x418920 g_chr_image
 // SYMBOL 0x41D6E0 g_bg_image
 // SYMBOL 0x41D748 g_front_buffer
@@ -39,7 +39,7 @@ HGLOBAL lzss_decode_alloc(void *p, char *tag);
 int     mem_free(HGLOBAL h);
 void    cd_pause_mark(void), cd_stop2(void), cd_play(BYTE n);
 void    se_stop(void), se_free(void), se_load(BYTE n), se_play(WORD loops, WORD param);
-void    scn_vars_init(void);
+void    event_run(void);
 void    scn_load(BYTE no, BYTE start);
 void    trans_out(short n), trans_in(short n);
 void    buffer_clear(HGLOBAL h), screen_clear_front(HGLOBAL h);
@@ -182,7 +182,7 @@ void scn_load(BYTE no, BYTE start)
         g_state.a44 = ((WORD *)mem_lock(g_scn_event))[1];
         mem_unlock(g_scn_event);
         end = g_msg_end;
-        scn_vars_init();
+        event_run();
         g_state.flags[101] = 1;
         g_msg_end = end;
     }

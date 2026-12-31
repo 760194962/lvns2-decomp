@@ -1,56 +1,43 @@
-extern int z0,z1,z2,z3,z4,z5,z6;
-/* The disc check, the Leaf logo, the opening and the title loop */
+/* The disc check, the opening and the title loop */
 #include "match.h"
 #include "state.h"
 
-// SYMBOL 0x41D830 g_pal_target
-// ?SYMBOL 0x41BDA0 g_41BDA0
-// ?SYMBOL 0x41BD3A g_41BD3A
-// ?SYMBOL 0x4133D8 g_disc_key
-// ?SYMBOL 0x41895C g_disc_drive
-// SYMBOL 0x41D752 g_msg_end
 // SYMBOL 0x41A580 g_state
-// SYMBOL 0x41D7F0 g_low
-// ?SYMBOL 0x40EA80 gallery
-// ?SYMBOL 0x40E7F0 leaf_logo
-// ?SYMBOL 0x401360 opening_movie
+// SYMBOL 0x41D744 g_mode
+// SYMBOL 0x41D9C0 g_41D9C0
+// SYMBOL 0x41D752 g_msg_end
+// SYMBOL 0x41D8CC g_41D8CC
+// SYMBOL 0x418218 g_disc_key
+// SYMBOL 0x41A55C g_disc_drive
+// SYMBOL 0x41D9A8 g_cd_sem
+// SYMBOL 0x41D960 g_se_sem
+// SYMBOL 0x41D872 g_cd_thread
 
-typedef struct { BYTE r, g, b, f; } Pal;
+extern WORD   g_mode, g_41D9C0, g_msg_end, g_cd_thread;
+extern BYTE   g_41D8CC, g_disc_key[];
+extern int    g_disc_drive;
+extern HANDLE g_cd_sem, g_se_sem;
 
-short   opening_key(void);
-void    present_all(RECT *r);
-int     music_screen(void);
-void    save_screen(void);
-void    wait_ticks(short n), wait_confirm(void), input_clear(void);
-extern WORD  g_low, g_bpp, g_fade_steps, g_mode, g_41BDA0, g_msg_end;
-void    scn_free(BYTE no), chr_free(BYTE no), bg_free(void), se_stop(void), se_free(void);
-short   save_decode(BYTE *s);
+void    pal_black(void), pal_dim(void), pal_fade_in(short n);
 HGLOBAL pak_load(char *name, DWORD *size);
-DWORD   tick_now(void);
 int     lfg_draw(HGLOBAL dst, HGLOBAL src, short x, short y);
-void    pal_black(void), pal_dim(void), pal_apply(void), pal_save(void), pal_restore(void);
-extern int   g_disc_drive;
-void    leaf_logo(void), gallery(void);
-extern BYTE  g_pal_shown, g_41BD3A, g_disc_key[];
-void    rect_copy(RECT *d, RECT *s);
-void    pal_white_out(short n), pal_white_in(short n), pal_fade_in(short n), pal_fade_out(short n);
-short   title_menu(short def);
-void    rect_set(RECT *r, int x0, int y0, int x1, int y1);
-void    rect_fill(HGLOBAL dib, short x0, short y0, short x1, short y1, WORD col);
-void    str_format(char *out, char *fmt, ...);
-HGLOBAL file_load(char *name, DWORD *size);
-short   opening_movie(void);
-char    ret_zero(void);
+void    present_all(RECT *r);
+void    wait_confirm(void);
+void    cd_stop(void), cd_pause_mark(void), cd_stop2(void);
 void    screen_clear_front(HGLOBAL h), buffer_clear(HGLOBAL h), buffer_copy(HGLOBAL dst, HGLOBAL src);
-void    cd_play_once(BYTE n), cd_stop(void), cd_pause_mark(void), cd_stop2(void);
-void    wait_since(DWORD t, short n);
-void    pal_mix_nopresent(short a, short b);
-extern Pal   g_pal_target[16];
-short   wait_since_key(DWORD t, short n);
-void    trans_a_half(short n), trans_out(short n);
-void    game_exit(char *msg), game_continue(void), next_time(void);
+void    str_format(char *out, char *fmt, ...);
+void    trans_a_half(BYTE n), trans_out(short n), trans_cut(void);
+void    game_exit(char *msg), save_screen(void), leaf_logo(void), gallery(void);
+int     music_screen(void);
+short   title_menu(short def), opening_movie(void), game_continue(void);
+char    ret_zero(void);
+void    scn_free(BYTE no), bg_free(void), se_stop(void), se_free(void);
 
-// ?FUNCTION 0x4026A0
+#define CD(call) { g_cd_thread++; WaitForSingleObject(g_cd_sem, INFINITE); call; ReleaseSemaphore(g_cd_sem, 1, 0); g_cd_thread--; }
+#define SE(call) { WaitForSingleObject(g_se_sem, INFINITE); call; ReleaseSemaphore(g_se_sem, 1, 0); }
+
+extern int ctx_game_main_0,ctx_game_main_1,ctx_game_main_2,ctx_game_main_3,ctx_game_main_4;
+// FUNCTION 0x4085B0
 void game_main(void)
 {
     HGLOBAL h;
@@ -59,14 +46,14 @@ void game_main(void)
     OFSTRUCT of;
     HFILE f;
     int i;
-    WORD ok;
+    short ok;
     short def;
     short shown;
-    WORD n;
+
 
     g_mode = 3;
     g_skip = 0;
-    g_41BDA0 = 4;
+    g_41D9C0 = 4;
     g_state.scn_no = 0xFF;
     ok = 0;
     buffer_clear(g_front_buffer);
@@ -81,6 +68,7 @@ void game_main(void)
     g_disc_key[6] += 0x7F;
     g_disc_key[7] -= 0x5E;
     g_disc_key[8] -= 0x09;
+    g_disc_key[9] += 0x09;
     while (1) {
         for (i = 0; i < 26; i++) {
             str_format(path, "%c:\\", 'A' + i);
@@ -98,7 +86,7 @@ void game_main(void)
         }
         if (ok == 1)
             break;
-        if (MessageBox(g_hwnd, "\202b\202c\201|\202q\202n\202l\203h\203\211\203C\203u\202\311\n\n\201u\216\264\201v\202b\202c\202\360\203Z\203b\203g\202\265\202\304\211\272\202\263\202\242", "\201u\216\264\201v\202\252\216\300\215s\202\305\202\253\202\334\202\271\202\361", MB_OKCANCEL | MB_ICONHAND) == IDCANCEL)
+        if (MessageBox(g_hwnd, "\202b\202c\201|\202q\202n\202l\203h\203\211\203C\203u\202\311\n\n\201u\215\255\201v\202b\202c\202\360\203Z\203b\203g\202\265\202\304\211\272\202\263\202\242", "\201u\215\255\201v\202\252\216\300\215s\202\305\202\253\202\334\202\271\202\361", MB_OKCANCEL | MB_ICONHAND) == IDCANCEL)
             game_exit(0);
     }
     def = 0;
@@ -107,82 +95,88 @@ void game_main(void)
     g_mode = 0;
     g_skip = 0;
     while (1) {
-        g_41BDA0 = 4;
+        g_41D9C0 = 4;
         if (!shown) {
-            shown = 1;
             pal_black();
             buffer_clear(g_back_buffer);
-            h = pak_load("TITLE0.LFG", &size);
+            h = pak_load("OP2_BACK.LFG", &size);
             lfg_draw(g_back_buffer, h, 0, 0);
             handle_free(&h);
             h = pak_load("TITLE.LFG", &size);
             lfg_draw(g_back_buffer, h, 0, 0);
             handle_free(&h);
+            h = pak_load("TITLE2.LFG", &size);
+            lfg_draw(g_back_buffer, h, 0, 0);
+            handle_free(&h);
             buffer_copy(g_front_buffer, g_back_buffer);
+            shown = 1;
             present_all(0);
             pal_fade_in(2);
             wait_confirm();
+            h = pak_load("TITLE2_.LFG", &size);
+            lfg_draw(g_back_buffer, h, 0, 0);
+            handle_free(&h);
+            trans_a_half(2);
             pal_dim();
         }
         def = title_menu(def);
-        g_41BD3A = ret_zero();
-        if (def == 4) {
+        g_41D8CC = ret_zero();
+        if (def == 3) {
             trans_out(5);
-            cd_stop();
+            CD(cd_stop());
             screen_clear_front(g_front_buffer);
             game_exit(0);
         }
         switch (def) {
         case 0:
-            trans_out(5);
-            shown = 0;
-            cd_stop();
+            CD(cd_stop2());
+            h = pak_load("TITLE_.LFG", &size);
+            lfg_draw(g_back_buffer, h, 0, 0);
+            handle_free(&h);
+            trans_a_half(2);
             g_mode = 1;
             g_skip = 0;
             g_msg_end = 0;
-            game_continue();
+            shown = game_continue();
             g_mode = 0;
             g_skip = 0;
             scn_free(0xFF);
-            chr_free(0xFF);
             bg_free();
-            se_stop();
-            se_free();
-            cd_pause_mark();
-            cd_stop2();
-            screen_clear_front(g_front_buffer);
-            buffer_clear(g_back_buffer);
+            SE(se_stop());
+            SE(se_free());
+            CD(cd_pause_mark());
+            CD(cd_stop2());
+            if (!shown) {
+                screen_clear_front(g_front_buffer);
+                buffer_clear(g_back_buffer);
+            } else {
+                trans_cut();
+                h = pak_load("TITLE.LFG", &size);
+                lfg_draw(g_back_buffer, h, 0, 0);
+                handle_free(&h);
+                trans_a_half(2);
+            }
             break;
         case 1:
+            h = pak_load("TITLE_.LFG", &size);
+            lfg_draw(g_back_buffer, h, 0, 0);
+            handle_free(&h);
+            trans_a_half(2);
             save_screen();
+            h = pak_load("TITLE.LFG", &size);
+            lfg_draw(g_back_buffer, h, 0, 0);
+            handle_free(&h);
+            trans_a_half(2);
             break;
         case 2:
             trans_out(5);
             shown = 0;
-            cd_stop();
+            CD(cd_stop());
             gallery();
             break;
         case 3:
-            trans_out(5);
-            shown = 0;
-            cd_stop();
-            g_mode = 8;
-            g_skip = 0;
-            g_msg_end = 0;
-            next_time();
-            g_mode = 0;
-            g_skip = 0;
-            scn_free(0xFF);
-            chr_free(0xFF);
-            bg_free();
-            se_stop();
-            se_free();
-            cd_pause_mark();
-            cd_stop2();
-            screen_clear_front(g_front_buffer);
-            buffer_clear(g_back_buffer);
             break;
-        case 5:
+        case 4:
             trans_out(5);
             shown = 0;
             music_screen();

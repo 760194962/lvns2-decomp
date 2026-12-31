@@ -27,7 +27,7 @@ short slot_menu(short kind);
 // SYMBOL 0x41D9B0 g_dirty_rect
 // SYMBOL 0x41A54C g_scn_event
 // SYMBOL 0x41A564 g_scn_text
-// SYMBOL 0x40C010 scn_vars_init
+// SYMBOL 0x40C010 event_run
 // SYMBOL 0x401000 script_run
 // SYMBOL 0x40B990 menu_run
 // SYMBOL 0x417DF0 g_credits_text
@@ -75,7 +75,7 @@ void  trans_in(short n), trans_out(short n);
 short save_read(WORD n);
 void  save_write(WORD n);
 void  flags_keep(void), state_return(short fade), state_keep_b(void);
-void  scn_load(BYTE no, BYTE start), scn_vars_init(void);
+void  scn_load(BYTE no, BYTE start), event_run(void);
 void  bgm_line_show(WORD n, WORD y);
 void  log_add(BYTE msg);
 void *mem_wire(HGLOBAL h);

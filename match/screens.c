@@ -1,4 +1,4 @@
-/* Credits, continue, save and music screens; choices; the sound dialog */
+/* The sound dialog and the save screen */
 #include "match.h"
 #include "state.h"
 
@@ -27,7 +27,7 @@ short slot_menu(short kind);
 // SYMBOL 0x41D9B0 g_dirty_rect
 // SYMBOL 0x41A54C g_scn_event
 // SYMBOL 0x41A564 g_scn_text
-// SYMBOL 0x40C010 scn_vars_init
+// SYMBOL 0x40C010 event_run
 // SYMBOL 0x401000 script_run
 // SYMBOL 0x40B990 menu_run
 // SYMBOL 0x417DF0 g_credits_text
@@ -75,7 +75,7 @@ void  trans_in(short n), trans_out(short n);
 short save_read(WORD n);
 void  save_write(WORD n);
 void  flags_keep(void), state_return(short fade), state_keep_b(void);
-void  scn_load(BYTE no, BYTE start), scn_vars_init(void);
+void  scn_load(BYTE no, BYTE start), event_run(void);
 void  bgm_line_show(WORD n, WORD y);
 void  log_add(BYTE msg);
 void *mem_wire(HGLOBAL h);
@@ -114,71 +114,6 @@ BOOL CALLBACK sound_dialog_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 }
 
 
-// ?FUNCTION 0x40E600
-void game_continue(void)
-{
-    HMENU menu;
-    short r, again;
-
-    if (g_mode == 1) {
-        again = 1;
-        while (again) {
-            pal_black();
-            screen_clear_front(g_front_buffer);
-            /* one of the three has to be a signed char: with three equal constants 260 moves out of the loop */
-            g_pal_target[4].b = 0xFF;
-            g_pal_target[4].g = 0xFF;
-            *(char *)&g_pal_target[4].r = -1;
-            g_state.menu_x = 260;
-            g_state.menu_y = 120;
-            r = menu_run(g_slot_items, 3, g_on_flags, -1, 1, 0, 0);
-            fade_out(1);
-            if (r == -1)
-                return;
-            g_slot = (BYTE)r;
-            screen_clear_front(g_front_buffer);
-            if (save_read(g_slot) == 1) {
-                if (g_kept.flags[10] == 1) {
-                    flags_keep();
-                } else {
-                    g_state.menu_x = 236;
-                    g_state.menu_y = 120;
-                    r = menu_run(g_resume_items, 2, g_on_flags, -1, 1, 0, 0);
-                    fade_out(1);
-                    screen_clear_front(g_front_buffer);
-                    pal_apply();
-                    if (r == -1)
-                        continue;
-                    if (r == 0 && g_kept.flags[10] == 0) {
-                        state_return(0);
-                        again = 0;
-                        continue;
-                    }
-                    flags_keep();
-                }
-            } else {
-                pal_apply();
-            }
-            g_state.scn_no = 0xFF;
-            g_state.log_count = 0;
-            scn_load(0, 1);
-            g_state.a44 = ((WORD *)mem_lock(g_scn_event))[2];
-            mem_unlock(g_scn_event);
-            pal_fade_in(1);
-            again = 0;
-        }
-    }
-    while (g_msg_end != 1) {
-        g_mode = 4;
-        g_msg_end = 0;
-        scn_vars_init();
-    }
-    menu = GetMenu(g_hwnd);
-    EnableMenuItem(menu, 0x9C5E, MF_GRAYED | MF_DISABLED);
-    DrawMenuBar(g_hwnd);
-    pal_fade_out(1);
-}
-
 // FUNCTION 0x4092A0
 void save_screen(void)
 {
@@ -209,51 +144,4 @@ void save_screen(void)
     g_state.menu_y = 10;
     buffer_copy(g_front_buffer, g_back_buffer);
     present_all(0);
-}
-
-extern int ctx_music_screen_0,ctx_music_screen_1,ctx_music_screen_2,ctx_music_screen_3,ctx_music_screen_4,ctx_music_screen_5,ctx_music_screen_6,ctx_music_screen_7;
-// FUNCTION 0x4094D0
-int music_screen(void)
-{
-    short r, i;
-
-    i = 0;
-    bg_load(8);
-    CD(cd_stop());
-    CD(cd_play_once(0));
-    trans_in(0);
-    wait_ticks(30);
-    pal_dim();
-    script_run(260, 32, g_music_title, 15, 0, 0, 0);
-    present_all(&g_dirty_rect);
-    script_run(96, 100, g_music_now, 15, 0, 0, 0);
-    script_run(96, 130, g_music_by, 15, 0, 0, 0);
-    present_all(&g_dirty_rect);
-    bgm_line_show(0, 100);
-    script_run(96, 200, g_music_pick, 15, 0, 0, 0);
-    script_run(96, 230, g_music_by, 15, 0, 0, 0);
-    present_all(&g_dirty_rect);
-    bgm_line_show(0, 200);
-    while ((r = menu_run(g_music_items, 3, g_music_flags, -1, 1, 0, 0)) != -1) {
-        switch (r) {
-        case 0:
-            if (--i < 0)
-                i = 25;
-            bgm_line_show(i, 200);
-            break;
-        case 1:
-            bgm_line_show(i, 100);
-            CD(cd_stop());
-            CD(cd_play_once(g_music_tracks[i]));
-            break;
-        case 2:
-            if (++i >= 26)
-                i = 0;
-            bgm_line_show(i, 200);
-            break;
-        }
-    }
-    trans_out(0);
-    CD(cd_stop());
-    return 1;
 }

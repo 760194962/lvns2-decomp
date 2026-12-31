@@ -15,7 +15,7 @@
 // SYMBOL 0x41D9B0 g_dirty_rect
 // SYMBOL 0x41A54C g_scn_event
 // SYMBOL 0x41A564 g_scn_text
-// SYMBOL 0x40C010 scn_vars_init
+// SYMBOL 0x40C010 event_run
 // SYMBOL 0x401000 script_run
 // SYMBOL 0x40B990 menu_run
 // SYMBOL 0x417DF0 g_credits_text
@@ -63,7 +63,7 @@ void *mem_wire(HGLOBAL h);
 void  bg_load(BYTE no), vis_load(WORD no), present_all(RECT *r);
 short save_read(WORD n);
 void  trans_in(short n), trans_out(short n);
-void  scn_load(BYTE no, BYTE start), scn_vars_init(void);
+void  scn_load(BYTE no, BYTE start), event_run(void);
 void  cd_pause_mark(void), cd_stop(void), cd_stop2(void), cd_play_once(BYTE n);
 void  log_add(BYTE msg);
 BYTE  ask_yesno(BYTE *text);

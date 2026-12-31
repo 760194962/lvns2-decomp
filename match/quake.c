@@ -8,10 +8,14 @@
 // SYMBOL 0x41DA38 g_lock_bits
 // SYMBOL 0x41D960 g_se_sem
 typedef struct { short x, y; } Shift;
+
+
+#define SE(call) { WaitForSingleObject(g_se_sem, INFINITE); call; ReleaseSemaphore(g_se_sem, 1, 0); }
+
+
 extern Shift  g_quake[7];
 extern BYTE  *g_lock, *g_lock_bits;
 extern HANDLE g_se_sem;
-
 HGLOBAL mem_alloc(DWORD size, char *tag);
 int     mem_free(HGLOBAL h);
 DWORD   tick_now(void);
@@ -19,19 +23,18 @@ void    wait_since(DWORD t, short n);
 void    present_all(RECT *r);
 void    se_load(BYTE no), se_play(WORD loops, WORD param), se_free(void), se_fade(void);
 
-#define SE(call) { WaitForSingleObject(g_se_sem, INFINITE); call; ReleaseSemaphore(g_se_sem, 1, 0); }
-
 // FUNCTION 0x409D30
 void quake(void)
 {
     BYTE old;
     HGLOBAL h;
     BYTE *save;
-    Shift *p;
+    int i;
     DWORD t;
     int x;
     int y;
     int off;
+
 
     g_lock = mem_lock(g_front_buffer);
     g_lock_bits = g_lock + 0x428;
@@ -54,11 +57,11 @@ void quake(void)
         popad
         popfd
     }
-    for (p = g_quake; p < g_quake + 7; p++) {
+    for (i = 0; i < 7; i++) {
         t = tick_now();
-        x = p->x;
-        y = p->y;
-        off = x + y * 640;
+        x = g_quake[i].x;
+        y = g_quake[i].y;
+        off = y * 640 + x;
     __asm {
         pushfd
         pushad

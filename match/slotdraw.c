@@ -1,4 +1,8 @@
 /* One save slot panel */
+extern int zp0,zp1,zp2,zp3,zp4,zp5,zp6,zp7;
+#include <windows.h>
+#include <mmsystem.h>
+extern int zq0,zq1,zq2,zq3,zq4,zq5,zq6,zq7;
 #include "match.h"
 #include "state.h"
 
@@ -26,15 +30,21 @@ typedef struct {
     BYTE month, day, hour, minute, second, scene, valid;
 } SaveInfo;
 
+
+
+
+
+
+
+
 extern BYTE *g_slot_names[], *g_slot_titles[];
 extern BYTE  g_slot_empty[], g_slot_saved[], g_text_date[], g_text_time[], g_text_end[];
 extern BYTE  g_slot, g_input_flags, g_pal_shown;
 extern WORD  g_low2, g_mouse_x, g_mouse_y, g_view_w, g_view_h;
 extern volatile WORD g_window_w, g_window_h;    /* read again at every use */
-
 void  rect_fill(HGLOBAL h, short x0, short y0, short x1, short y1, short col);
 void  rect_set(RECT *r, int x0, int y0, int x1, int y1);
-BYTE *script_run(short x, short y, BYTE *text, WORD col, WORD shadow, int a, int b);
+BYTE *script_run(short x, short y, BYTE *text, WORD col, short shadow, int a, int b);
 void  str_format(char *out, char *fmt, ...);
 void  save_info(short slot, SaveInfo *o);
 void  present_all(RECT *r);
@@ -42,16 +52,23 @@ void  mouse_move(WORD x, WORD y);
 void  wait_ticks(short n);
 void  pal_dim_in(short n);
 void  input_clear(void);
+extern int p_0,p_1,p_2,p_3,p_4,p_5,p_6,p_7,p_8,p_9,p_10,p_11,p_12,p_13,p_14,p_15,p_16,p_17,p_18,p_19,p_20,p_21,p_22,p_23,p_24,p_25,p_26,p_27;
 
+extern int p_0,p_1,p_2,p_3,p_4,p_5,p_6,p_7,p_8,p_9,p_10,p_11,p_12,p_13,p_14,p_15,p_16,p_17,p_18,p_19,p_20,p_21,p_22,p_23,p_24,p_25,p_26,p_27;
 // FUNCTION 0x40AD70
 void slot_draw(short no, SaveInfo *info, WORD col, short shadow)
 {
-    short a, b, y;
-    char  buf[80];
+    short a;
+    short b;
+    short y;
+    char buf[80];
+
+
+
 
     y = no * 120;
-    a = y + 40;
     b = y + 43;
+    a = y + 40;
     if (shadow != -1)
         rect_fill(g_front_buffer, 64 + 2, a + 2, 575 + 2, b + 2, shadow);
     rect_fill(g_front_buffer, 64, a, 575, b, col);

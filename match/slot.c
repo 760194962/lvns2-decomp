@@ -90,30 +90,6 @@ void view_load(BYTE no)
     }
 }
 
-// ?FUNCTION 0x407190
-BOOL CALLBACK win_enum(HWND h, LPARAM l)
-{
-    char  buf[84];
-    short i;
-    WORD  same;
-
-    GetWindowText(h, buf, 80);
-    buf[GetWindowTextLength(h)] = 0;
-    g_win_count += same = 1;
-    for (i = 0; i < 4u; i++) {
-        if (g_win_title[i] != buf[i]) {
-            same = 0;
-            break;
-        }
-    }
-    if (same == 1) {
-        g_win_same++;
-        g_win_other = h;
-        g_win_found = 1;
-    }
-    return g_win_found == 0;
-}
-
 typedef struct {
     WORD year;
     BYTE month, day, hour, minute, second, b7;
@@ -164,20 +140,20 @@ void save_info(short slot, SaveInfo *o)
     handle_free(&h);
 }
 
+extern int ctx_save_read_0,ctx_save_read_1,ctx_save_read_2,ctx_save_read_3,ctx_save_read_4;
 // FUNCTION 0x40DDC0
 short save_read(short slot)
 {
-    char name[64];
-    DWORD size;
+    char    name[64];
+    DWORD   size;
     HGLOBAL h;
-    BYTE *p;
-    short i;
-    short j;
+    BYTE   *p;
+    short   i, ok;
 
     str_format(name, "MAX2_%02d.SAV", slot);
     h = file_load(name, &size);
     p = mem_lock(h);
-    i = 0;
+    ok = 0;
     g_save_valid = 0;
     memset(g_state.flags, 0, 128);
     g_state.log_count = 0;
@@ -185,15 +161,21 @@ short save_read(short slot)
     g_state.a176 = 0;
     g_state.cd_no = 0xFF;
     if (size == 4206) {
-        if (save_decode(p) && p[174] == 0) {
-            for (j = 0; j < 4206u; j++) {
-                g_save_a[j] = *(p + j);
-                g_save_b[j] = g_save_a[j];
+        /* never true and leaves no code, but without it the compiler still knows that ok is 0 and shares its
+           register with i; found in LVNSX.EXE, and To Heart has this test in place of the outer one */
+        if (size != 4206) {
+            handle_free(&h);
+            return 0;
+        }
+        if (save_decode(p) && ((State *)p)->flags[114] == 0) {
+            for (i = 0; i < 4206u; i++) {
+                g_save_a[i] = *(p + i);
+                g_save_b[i] = g_save_a[i];
             }
-            i = 1;
+            ok = 1;
         }
         handle_free(&h);
-        return i;
+        return ok;
     }
 }
 
