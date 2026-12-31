@@ -15,11 +15,11 @@
 | | 函数 | 字节 |
 |---|---|---|
 | 游戏代码合计（约，函数边界自动识别；`0x4133C0` 起是 C 运行库） | 214 | 73,220 |
-| `match/` 里已匹配 | 141 | 34,219 |
-| 与 To Heart（LVNS3）相同、`lvns3-decomp` 的源码直接匹配，且不在 `match/` 里 | 24 | 2,957 |
-| `match/` 里已从《雫》搬来、或新写、尚未匹配 | 20 | |
-| `match/` 里标着 `// ?FUNCTION` 的（还没找到在痕里的地址，或痕里没有） | 23 | |
-| 还没有任何源码（`asm.py --todo`） | 29 | 17,505 |
+| `match/` 里已匹配 | 157 | 41,471 |
+| 与 To Heart（LVNS3）相同、`lvns3-decomp` 的源码直接匹配，且不在 `match/` 里 | 24 | 2,812 |
+| `match/` 里已从《雫》搬来、或新写、尚未匹配 | 12 | |
+| `match/` 里标着 `// ?FUNCTION` 的（还没找到在痕里的地址，或痕里没有） | 21 | |
+| 还没有任何源码（`asm.py --todo`） | 21 | 15,881 |
 
 「匹配」指机器码相同，并且每个调用目标和全局变量地址都正确。
 
@@ -33,6 +33,7 @@ python tools/asm.py   --exe KIZUATO.EXE --todo                             # 还
 python tools/asm.py   --exe KIZUATO.EXE 40CF30                             # 带名字的反汇编
 python tools/xref.py  --exe KIZUATO.EXE 41A580 41A650                      # 谁访问了这段地址
 python tools/vary.py / hunt.py / spread.py                                 # 同 lvns1-decomp
+python tools/climb.py --vc <MSVC400> --exe KIZUATO.EXE match/x.c 函数 -o best.c   # 长函数、或机器忙时代替 hunt.py
 python tools/moveout.py match/x.c 函数 best.c                              # hunt.py 对上后，把函数拆成单独的文件
 python tools/strip.py match/*.c                                            # vary.py 没对上时，把残留的 @{…@} 还原成第一种写法
 ```

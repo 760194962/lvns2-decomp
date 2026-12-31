@@ -105,12 +105,16 @@ void log_view(void)
     }
 }
 
-// ?FUNCTION 0x405F30
+extern int ctx_msg_redraw_0,ctx_msg_redraw_1,ctx_msg_redraw_2,ctx_msg_redraw_3,ctx_msg_redraw_4,ctx_msg_redraw_5;
+// FUNCTION 0x402080
 void msg_redraw(BYTE *end)
 {
     BYTE *p;
-    WORD  c, n;
-    short wrapped;
+    WORD wrapped;
+    WORD n;
+    int i;
+    WORD c;
+
 
     p = (BYTE *)mem_lock(g_scn_text) + g_kept.text_off;
     mem_unlock(g_scn_text);
@@ -121,105 +125,108 @@ void msg_redraw(BYTE *end)
     g_state.shadow = g_kept.shadow;
     while (p != end) {
         c = *p++;
-        if (c == '$')
+        if (c == 0xAF)
             break;
-        if (c < 0x80) {
+        if (c >= 0x20) {
             switch ((BYTE)c) {
-            case 'A':
-            case 'a':
-                p += 9;
+            case 0x30: case 0x31: case 0x33: case 0x34: case 0x35: case 0x36: case 0x3A: case 0x3B: case 0x3C:
+                p++;
                 break;
-            case 'B':
-            case 'E':
-            case 'H':
-            case 'V':
-                p += 6;
+            case 0x37:
+                p += 2;
                 break;
-            case 'C':
-            case 'D':
-            case 'c':
-                p += 3;
+            case 0x38:
+                p += 2;
                 break;
-            case 'M':
-                if (*p != 's' && *p != 'f' && *p != 'w') {
-                    if (*p == 'n')
-                        p += 3;
-                    else
-                        p += 2;
-                } else {
-                    p++;
-                }
+            case 0x39:
+                p++;
                 break;
-            case 'P':
-                n = *p++;
-                switch (n) {
-                default:
-                    p += 3;
-                    break;
-                case 'c':
-                case 'd':
-                case 'l':
-                    p += 2;
-                    break;
-                case 'f':
-                case 's':
-                case 'w':
-                    break;
-                }
+            case 0x4B: case 0x4C:
+                p += 2;
                 break;
-            case 'S':
-                p += 9;
+            case 0x61: case 0x65: case 0x6A:
+                i = 0;
                 break;
-            case 'X':
-            case 'Y':
-                n = *p++ - '0';
-                while (*p >= '0' && *p <= '9')
-                    n = n * 10 + *p++ - '0';
-                if (c == 'X')
-                    g_kept.menu_x = g_state.menu_x = n * 8;
-                else
-                    g_kept.menu_y = g_state.menu_y = n;
+            case 0x62: case 0x63: case 0x67: case 0x68: case 0x6B: case 0x6C:
+                p++;
                 break;
-            case 'b':
-                n = *p++ - '0';
-                if (n > 9)
-                    n += 0xD9;
-                g_state.shadow = n;
+            case 0x82: case 0x86:
+                i = 0;
                 break;
-            case 'f':
-                n = *p++ - '0';
-                if (n > 9)
-                    n += 0xD9;
-                g_state.col = n;
+            case 0x80: case 0x83: case 0x84: case 0x87:
+                p++;
                 break;
-            case 'm':
-                g_state.menu_x = 0;
-                if (!wrapped)
-                    g_state.menu_y += 30;
+            case 0xA0: case 0xA4: case 0xA5:
+                p++;
                 break;
-            case 'r':
+            case 0xA2:
+                p += 2;
+                break;
+            case 0xB0:                  /* new line */
                 if (!wrapped) {
                     g_state.menu_x = g_kept.menu_x;
                     g_state.menu_y += 30;
                 }
                 break;
+            case 0xB1:                  /* new line, no indent */
+                g_state.menu_x = 0;
+                if (!wrapped)
+                    g_state.menu_y += 30;
+                break;
+            case 0xB4:
+                g_state.col = *p++;
+                break;
+            case 0xB5:
+                g_state.shadow = *p++;
+                break;
+            case 0xB3: case 0xBC:
+                i = 0;
+                break;
+            case 0xB6:
+                p++;
+                break;
+            case 0xB7:
+                p++;
+                break;
+            case 0xB9: case 0xBA:       /* set x, y */
+                n = *p++;
+                if (c == 0xB9) {
+                    g_kept.menu_x = g_state.menu_x = n * 8;
+                } else {
+                    n += *p++ << 8;
+                    g_kept.menu_y = g_state.menu_y = n;
+                }
+                break;
+            case 0xBD: case 0xBE: case 0xBF: case 0xC0:
+                p += 3;
+                break;
+            case 0xC1: case 0xC2: case 0xC3:
+                p += 2;
+                break;
+            case 0xC4:
+                p += 5;
+                break;
+            case 0xC5: case 0xC6:
+                p += 6;
+                break;
+            case 0xCA:
+                i = 0;
+                break;
+            case 0xC8: case 0xCC:
+                p += 2;
+                break;
             }
         } else {
-            c = ((c - 0x80) << 8) + *p++;
+            c <<= 8;
+            c += *p++;
             wrapped = 0;
-            if (c == 0x57 || c == 0x58) {
-                if (g_state.menu_x >= 616) {
-                    g_state.menu_x = g_kept.menu_x;
-wrapped = 1;
-g_state.menu_y += 30;
-                }
-            } else if (g_state.menu_x >= 592) {
+            if (g_state.menu_x >= 592) {
                 g_state.menu_x = g_kept.menu_x;
-wrapped = 1;
-g_state.menu_y += 30;
+                g_state.menu_y += 30;
+                wrapped = 1;
             }
             if (c) {
-                if (c == 0x7FFF)
+                if (c == 0x1FFF)
                     c = 0;
                 glyph_draw(g_state.menu_x, g_state.menu_y, c, g_state.col, g_state.shadow);
             }
@@ -229,121 +236,125 @@ g_state.menu_y += 30;
     InvalidateRect(g_hwnd, 0, 0);
 }
 
+extern int ctx_text_redraw_0,ctx_text_redraw_1,ctx_text_redraw_2,ctx_text_redraw_3,ctx_text_redraw_4,ctx_text_redraw_5,ctx_text_redraw_6,ctx_text_redraw_7,ctx_text_redraw_8,ctx_text_redraw_9,ctx_text_redraw_10,ctx_text_redraw_11,ctx_text_redraw_12,ctx_text_redraw_13,ctx_text_redraw_14,ctx_text_redraw_15,ctx_text_redraw_16;
 // FUNCTION 0x402420
 void text_redraw(WORD left, WORD top, BYTE *p, WORD col, WORD shadow)
 {
-    WORD c;
-    WORD n;
-    WORD x;
     WORD wrapped;
+    int i;
+    WORD c;
+    WORD x;
     WORD y;
+    WORD n;
+
+
 
     y = top;
     x = left;
-    while ((c = *p++) != '$') {
-        if (c < 0x80) {
+    while ((c = *p++) != 0xAF) {
+        if (c >= 0x20) {
             switch ((BYTE)c) {
-            case 'A':
-            case 'a':
-                p += 9;
+            case 0x30: case 0x31: case 0x33: case 0x34: case 0x35: case 0x36: case 0x3A: case 0x3B: case 0x3C:
+                p++;
                 break;
-            case 'B':
-            case 'E':
-            case 'H':
-            case 'V':
-                p += 6;
+            case 0x37:
+                p += 2;
                 break;
-            case 'C':
-            case 'D':
-            case 'c':
-                p += 3;
+            case 0x38:
+                p += 2;
                 break;
-            case 'M':
-                if (*p != 's' && *p != 'f' && *p != 'w') {
-                    if (*p == 'n')
-                        p += 3;
-                    else
-                        p += 2;
-                } else {
-                    p++;
-                }
+            case 0x39:
+                p++;
                 break;
-            case 'P':
-                switch (c = *p++) {
-                default:
-                    p += 3;
-                    break;
-                case 'c':
-                case 'd':
-                case 'l':
-                    p += 2;
-                    break;
-                case 'f':
-                case 's':
-                case 'w':
-                    break;
-                }
+            case 0x4B: case 0x4C:
+                p += 2;
                 break;
-            case 'S':
-                p += 9;
+            case 0x61: case 0x65: case 0x6A:
+                i = 0;
                 break;
-            case 'X':
-            case 'Y':
-                n = *p++ - '0';
-                while (*p >= '0' && *p <= '9')
-                    n = n * 10 + *p++ - '0';
-                if (c == 'X') {
-                    n *= 8;
-                    x = n;
-                    left = n;
-                }
-                else
-                    y = n;
+            case 0x62: case 0x63: case 0x67: case 0x68: case 0x6B: case 0x6C:
+                p++;
                 break;
-            case 'b':
-                n = *p++ - '0';
-                if (n > 9)
-                    n += 0xD9;
-                shadow = n;
+            case 0x82: case 0x86:
+                i = 0;
                 break;
-            case 'f':
-                n = *p++ - '0';
-                if (n > 9)
-                    n += 0xD9;
-                col = n;
+            case 0x80: case 0x83: case 0x84: case 0x87:
+                p++;
                 break;
-            case 'm':
-                x = 0;
-                if (!wrapped)
-                    y += 30;
+            case 0xA0: case 0xA4: case 0xA5:
+                p++;
                 break;
-            case 'r':
+            case 0xA2:
+                p += 2;
+                break;
+            case 0xB0:                  /* new line */
                 if (!wrapped) {
                     x = left;
                     y += 30;
                 }
                 break;
+            case 0xB1:                  /* new line, no indent */
+                x = 0;
+                if (!wrapped)
+                    y += 30;
+                break;
+            case 0xB4:
+                col = *p++;
+                break;
+            case 0xB5:
+                shadow = *p++;
+                break;
+            case 0xB3: case 0xBC:
+                i = 0;
+                break;
+            case 0xB6:
+                p++;
+                break;
+            case 0xB7:
+                p++;
+                break;
+            case 0xB9: case 0xBA:       /* set x, y */
+                n = *p++;
+                if (c == 0xB9) {
+                    x = n * 8;
+                } else {
+                    n += *p++ << 8;
+                    y = n;
+                }
+                break;
+            case 0xBD: case 0xBE: case 0xBF: case 0xC0:
+                p += 3;
+                break;
+            case 0xC1: case 0xC2: case 0xC3:
+                p += 2;
+                break;
+            case 0xC4:
+                p += 5;
+                break;
+            case 0xC5: case 0xC6:
+                p += 6;
+                break;
+            case 0xCA:
+                i = 0;
+                break;
+            case 0xC8: case 0xCC:
+                p += 2;
+                break;
             }
         } else {
-            c = ((c - 0x80) << 8) + *p++;
+            c = *p++ + (c << 8);
             wrapped = 0;
-            if (c != 0x57 && c != 0x58) {
-                if (x >= 592) {
-                    wrapped = 1;
-                    x = left;
-                    y += 30;
-                }
-            } else if (x >= 616) {
-                wrapped = 1;
+            if (x >= 592) {
                 x = left;
                 y += 30;
+                wrapped = 1;
             }
             if (c) {
-                if (c == 0x7FFF)
+                if (c == 0x1FFF)
                     c = 0;
-                glyph_draw((short)x, y, c, col, shadow);
+                glyph_draw(x, y, c, col, shadow);
             }
-            x = x + 24;
+            x += 24;
         }
     }
     InvalidateRect(g_hwnd, 0, 0);

@@ -691,12 +691,16 @@ void in_5(void)
 
 extern int ctx_in_10_0,ctx_in_10_1,ctx_in_10_2,ctx_in_10_3,ctx_in_10_4,ctx_in_10_5,ctx_in_10_6,ctx_in_10_7,ctx_in_10_8,ctx_in_10_9,ctx_in_10_10,ctx_in_10_11,ctx_in_10_12,ctx_in_10_13,ctx_in_10_14,ctx_in_10_15,ctx_in_10_16,ctx_in_10_17,ctx_in_10_18,ctx_in_10_19;
 extern int ctx_in_10_0,ctx_in_10_1,ctx_in_10_2,ctx_in_10_3,ctx_in_10_4,ctx_in_10_5,ctx_in_10_6,ctx_in_10_7,ctx_in_10_8,ctx_in_10_9,ctx_in_10_10,ctx_in_10_11,ctx_in_10_12,ctx_in_10_13,ctx_in_10_14,ctx_in_10_15,ctx_in_10_16,ctx_in_10_17,ctx_in_10_18,ctx_in_10_19,ctx_in_10_20,ctx_in_10_21,ctx_in_10_22,ctx_in_10_23,ctx_in_10_24,ctx_in_10_25,ctx_in_10_26,ctx_in_10_27,ctx_in_10_28,ctx_in_10_29,ctx_in_10_30,ctx_in_10_31,ctx_in_10_32,ctx_in_10_33,ctx_in_10_34,ctx_in_10_35,ctx_in_10_36,ctx_in_10_37,ctx_in_10_38;
+extern int ctx_in_10_0,ctx_in_10_1,ctx_in_10_2,ctx_in_10_3,ctx_in_10_4,ctx_in_10_5,ctx_in_10_6,ctx_in_10_7,ctx_in_10_8,ctx_in_10_9,ctx_in_10_10,ctx_in_10_11,ctx_in_10_12,ctx_in_10_13,ctx_in_10_14,ctx_in_10_15,ctx_in_10_16,ctx_in_10_17,ctx_in_10_18,ctx_in_10_19,ctx_in_10_20,ctx_in_10_21,ctx_in_10_22,ctx_in_10_23,ctx_in_10_24,ctx_in_10_25,ctx_in_10_26,ctx_in_10_27,ctx_in_10_28,ctx_in_10_29,ctx_in_10_30,ctx_in_10_31,ctx_in_10_32,ctx_in_10_33,ctx_in_10_34,ctx_in_10_35,ctx_in_10_36,ctx_in_10_37,ctx_in_10_38,ctx_in_10_39,ctx_in_10_40,ctx_in_10_41,ctx_in_10_42,ctx_in_10_43,ctx_in_10_44;
 // FUNCTION 0x403B20
 void in_10(void)
 {
-    HDC   dc;
+    HDC dc;
+    int y;
+    int i;
     DWORD t;
-    int   i, h, y;
+    int h;
+
 
     pal_apply();
     dc = GetDC(g_hwnd);

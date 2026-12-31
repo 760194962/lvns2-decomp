@@ -18,16 +18,18 @@ extern HGLOBAL g_font;
 HGLOBAL mem_alloc(DWORD size, char *tag);
 
 extern int ctx_font_load_0,ctx_font_load_1;
+extern int ctx_font_load_0,ctx_font_load_1,ctx_font_load_2,ctx_font_load_3,ctx_font_load_4,ctx_font_load_5,ctx_font_load_6,ctx_font_load_7,ctx_font_load_8,ctx_font_load_9,ctx_font_load_10,ctx_font_load_11,ctx_font_load_12,ctx_font_load_13,ctx_font_load_14;
 // FUNCTION 0x408040
 int font_load(void)
 {
-    char msg[80];
+    BYTE *p;
     char path[256];
     OFSTRUCT of;
-    BYTE *p;
+    char msg[80];
     HFILE f;
     int size;
     short i;
+
 
     str_format(path, "%s\\%s", g_ini_value, g_pak_name);
     f = OpenFile(path, &of, OF_READ);

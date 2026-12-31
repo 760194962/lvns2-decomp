@@ -124,3 +124,13 @@ void se_load(BYTE n)
     g_se_data = pak_load(name, &g_se_size);
     g_se_size &= ~1;
 }
+
+// FUNCTION 0x40AC50
+void se_nop_a(BYTE n)
+{
+}
+
+// FUNCTION 0x40AC60
+void se_nop_b(WORD n)
+{
+}

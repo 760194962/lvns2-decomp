@@ -23,11 +23,16 @@ void  str_format_int(char *out, short count, int width, short flags);
     *(WORD *)(out + g_fmt_out_pos) = (w);   \
     g_fmt_out_pos += 2;
 
+extern int ctx_str_format_spec_0,ctx_str_format_spec_1,ctx_str_format_spec_2,ctx_str_format_spec_3,ctx_str_format_spec_4,ctx_str_format_spec_5,ctx_str_format_spec_6,ctx_str_format_spec_7,ctx_str_format_spec_8,ctx_str_format_spec_9,ctx_str_format_spec_10,ctx_str_format_spec_11,ctx_str_format_spec_12,ctx_str_format_spec_13,ctx_str_format_spec_14,ctx_str_format_spec_15,ctx_str_format_spec_16,ctx_str_format_spec_17,ctx_str_format_spec_18;
 // FUNCTION 0x412360
 void str_format_spec(char *out, char *fmt)
 {
-    short base, count, c, flags;
-    int   width;
+    short flags;
+    short count;
+    short c;
+    short base;
+    int width;
+
 
     flags = 0;
     width = -1;
@@ -99,7 +104,6 @@ void str_format_spec(char *out, char *fmt)
     }
 }
 
-extern int ctx_str_format_int_0;
 // FUNCTION 0x412710
 void str_format_int(char *out, short count, int width, short flags)
 {

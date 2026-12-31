@@ -15,11 +15,8 @@
 // SYMBOL 0x409CB0 log_add
 // SYMBOL 0x406610 mem_wire
 // SYMBOL 0x406630 mem_unwire
-// ?SYMBOL 0x40CA60 text_show_a
-// ?SYMBOL 0x40CCE0 text_show_b
-// ?SYMBOL 0x40CFF0 text_show_c
-// ?SYMBOL 0x401000 opening
-// ?SYMBOL 0x401120 opening2
+// SYMBOL 0x405E60 text_show_a
+// SYMBOL 0x405910 text_show_b
 // SYMBOL 0x41D752 g_msg_end
 // SYMBOL 0x41A560 g_knj
 // SYMBOL 0x41D748 g_front_buffer
@@ -46,11 +43,7 @@ BYTE *script_run(short x, short y, BYTE *text, int col, int a, int b, int c);
 void  log_add(BYTE msg);
 void *mem_wire(HGLOBAL h);
 void  mem_unwire(HGLOBAL h);
-void  text_show_a(WORD n);
-void  text_show_b(WORD n);
-void  text_show_c(WORD n);
-void  opening(void);
-void  opening2(void);
+void  text_show_a(WORD id, WORD a, WORD b), text_show_b(WORD id, WORD a, WORD b);
 
 // FUNCTION 0x40E7A0
 BYTE ask_yesno(BYTE *text)
@@ -100,7 +93,7 @@ BYTE *parse_2hex(BYTE *s, WORD *out)
     return s;
 }
 
-// ?FUNCTION 0x40C8F0
+// FUNCTION 0x4056F0
 BYTE *msg_command(BYTE *p)
 {
     switch (*p++) {
@@ -108,41 +101,22 @@ BYTE *msg_command(BYTE *p)
         g_msg_end = 1;
         break;
     case 1:
-        log_add(*p);
+        log_add(p[0]);
         mem_wire(g_front_buffer);
         mem_wire(g_knj);
-        text_show_a(*p++);
+        text_show_a(p[0], p[1], p[2]);
         mem_unwire(g_knj);
         mem_unwire(g_front_buffer);
+        p += 3;
         break;
     case 2:
-        log_add(*p);
+        log_add(p[0]);
         mem_wire(g_front_buffer);
         mem_wire(g_knj);
-        text_show_b(*p++);
+        text_show_b(p[0], p[1], p[2]);
         mem_unwire(g_knj);
         mem_unwire(g_front_buffer);
-        break;
-    case 3:
-        switch (*p++) {
-        case 0:
-            opening2();
-            break;
-        case 1:
-            opening();
-            break;
-        }
-        break;
-    case 4:
-        log_add(*p);
-        mem_wire(g_front_buffer);
-        mem_wire(g_knj);
-        text_show_c(*p++);
-        mem_unwire(g_knj);
-        mem_unwire(g_front_buffer);
-        break;
-    case 5:
-    case 6:
+        p += 3;
         break;
     }
     return p;

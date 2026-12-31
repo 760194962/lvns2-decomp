@@ -48,16 +48,18 @@ void  slot_draw(short no, SaveInfo *info, WORD col, short shadow);
 #define SCALE_X(v) ((v) * g_window_w / g_view_w)
 #define SCALE_Y(v) ((v) * g_window_h / g_view_h)
 
+extern int ctx_slot_menu_0,ctx_slot_menu_1,ctx_slot_menu_2;
 // FUNCTION 0x40B0A0
 short slot_menu(short kind)
 {
-    WORD     y;
-    short    sel;
-    RECT     rc[3];
-    short    prev;
-    WORD     x;
-    short    i;
+    WORD x;
+    short sel;
+    RECT rc[3];
+    short prev;
+    short i;
+    WORD y;
     SaveInfo info[3];
+
 
     script_run(64, 8, g_slot_titles[kind], 15, 0, 0, 0);
     if (g_slot < 3)
@@ -89,14 +91,14 @@ short slot_menu(short kind)
             cy = SCALE_Y(ty);
             if (abs(g_mouse_x - cx) <= 1 && abs(g_mouse_y - cy) <= 1)
                 break;
-            mx = (cx + g_mouse_x) / 2;
+            mx = (g_mouse_x + cx) / 2;
             my = (cy + g_mouse_y) / 2;
             mouse_move(mx, my);
             wait_ticks(1);
         }
         if (n >= 16) {
             mx = SCALE_X(tx);
-            my = SCALE_Y(ty);
+            my = g_window_h * ty / g_view_h;
             mouse_move(mx, my);
         }
     }

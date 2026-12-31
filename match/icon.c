@@ -5,8 +5,10 @@
 // SYMBOL 0x41DA28 g_can_skip
 // SYMBOL 0x41D8CE g_skip_on
 
-extern WORD g_skip_on, g_can_skip, g_mode, g_input_flags;
 
+
+
+extern WORD g_skip_on, g_can_skip, g_mode, g_input_flags;
 HGLOBAL mem_alloc(DWORD size, char *tag);
 void    rect_grab(HGLOBAL d, HGLOBAL s, short x, short y, short w, short h);
 void    rect_put(HGLOBAL d, HGLOBAL s, short x, short y, short w, short h);
@@ -20,12 +22,19 @@ void    rclick_menu(void);
 // FUNCTION 0x402700
 int wait_icon(WORD x, WORD y, short glyph, WORD col, WORD shadow, int allow)
 {
-    HGLOBAL buf[2]; HGLOBAL h; WORD blink; short timer; int ret;
+    extern int q_5,q_4,q_3,q_2,q_1;
+    int ret;
+    WORD blink;
+    HGLOBAL h;
+    extern int q_7,q_6;
+    HGLOBAL buf[2];
+    short timer;
+
 
     ret = 0;
     if (g_skip == 1)
         return 0;
-    if (g_skip_on == 1 && g_can_skip == 1 && glyph != 0x67)
+    if (g_skip_on == 1 && g_can_skip == 1 && glyph != 0xE2)
         return 0;
     buf[0] = mem_alloc(26 * 26, "cursor buf 1");
     buf[1] = mem_alloc(26 * 26, "cursor buf 2");
@@ -44,7 +53,7 @@ int wait_icon(WORD x, WORD y, short glyph, WORD col, WORD shadow, int allow)
         }
         if (g_mode == 8) {
             g_input_flags = 0;
-            if (timer >= (glyph == 0x67 ? 36 : 24))
+            if (timer >= (glyph == 0xE2 ? 36 : 24))
                 g_input_flags = 0x20;
         }
         if (g_input_flags & 0x20)
@@ -75,8 +84,10 @@ int wait_icon(WORD x, WORD y, short glyph, WORD col, WORD shadow, int allow)
         blink &= 7;
         timer++;
     }
-    if (!ret)
+    if (!ret) {
         rect_put(g_front_buffer, buf[0], x, y, 26, 26);
+        present_all(&g_dirty_rect);
+    }
     handle_free(&buf[0]);
     handle_free(&buf[1]);
     input_clear();

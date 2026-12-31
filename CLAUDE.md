@@ -51,7 +51,21 @@
 - `lfg_decode` 从 `0x4075F0` 开始；`asm.py` 把 `0x407640` 误认成了函数头。
 - 过场函数里，雫用下标的循环有些在痕里改成了指针（`trans_a`：`for (p = g_dither; p < g_dither + 16; p++)` 一类）。
 
+## 剧本的文字命令（已确认）
+
+- **`0x401000` 就是 `script_run`**（文字解释器，`msgrun.c`）。命令是二进制字节，和 To Heart（`lvns3-decomp/match/msgrun.c`）同一套，
+  不是雫的 ASCII 字母：`0xAF` 结束；小于 `0x20` 的字节和下一个字节合成字模号（`0x1FFF` 是空格）；`0x20` 以上是命令。
+- 走同一段文字的还有 `msg_redraw`（`0x402080`）、`text_redraw`（`0x402420`）、`log_view`，跳过参数的长度要和 `script_run` 一致。
+- 等待图标的字模号是 `0xDF`（等按键）和 `0xE2`（翻页）。菜单项开头可以带 `0xB9`（横坐标 / 8）和 `0xBA`（纵坐标，低字节在前）。
+- `flags[100]` 是换画面时要放的 CD 曲号；`0x40AC50` / `0x40AC60` 是空函数（`se_nop_a` / `se_nop_b`）。
+
 ## 写法上踩过的坑
+
+- `switch` 里什么都不做的命令，写空的 `break` 会和 `default` 合并；写 `i = 0;` 才会在跳转表里各占一项（见 `redraw.c`）。
+- 对变量取地址（`LOW(c)`）会让它留在栈上。`switch` 里用 `(BYTE)c`。
+- `g_wave` 在 `sefade.c` 里要声明成 `volatile`，否则会提前读。
+- `SCALE_X` / `SCALE_Y` 对不上时试 `g_window_w * x / g_view_w`（乘数写在前面），见 `menu_run`。
+- `hunt.py` 按 `-j 4` 开进程，几个一起跑会很慢；长函数用 `climb.py`（单进程、多线程），`-n 1` 是每种写法单独编译。
 
 - **改了文件里的声明（加减 `// SYMBOL`、原型、`extern`）之后，同文件里靠 `ctx_*` 占位对上的函数可能掉回 9x%**
   （`scn_free`、`trans_in` 都掉过）。改完跑一次全量 `match.py`，掉了的用 `vary.py --ctx 40 文件 函数` 重新定。
@@ -62,15 +76,16 @@
 
 ## 下一步（按收益排）
 
-1. 差一点的（括号里是差异；百分比是 `vary.py` 试出的最好结果，直接跑 `match.py` 会低一些）：`slot_draw`（99%，`y + 56` 和名字指针的寄存器对调）、`quake`（97%，`p->x` 的存放时机和末尾 `g_se_sem` 的读取位置）、
-   `cd_wait`（93%，`mciSendCommand` 和 `g_cd_dev` 的读取顺序）、`slot_menu`（98%，一处 `cmp` 的操作数顺序，纵坐标判断里 `ecx` / `ebp` 对调；
-   要 `--ctx`，文件里现在的写法不带占位，只有 28%）、`str_format_spec`（98%，原版把乘数先放进 `al`）、`in_10`（97%，`ebx` / `edi` 对调）、
-   `font_load`（98%，`cmp` 操作数顺序）、`save_read`（83%，循环计数器用了 `bx`，原版是 `di`）、`pal_fade_to`（88%）、
-   `se_fade`（74%，原版算完音量才读 `g_wave`）。
-2. 还没写的小函数：`0x404640`（画面左右错开）、`0x404700`（按位或叠加）、`0x4056F0`（剧本里的字幕命令，对应 `msg_command`）、
-   `0x408D70`（调色板加偏移）、`0x406360`（缓冲区每像素与 3）。
-3. 从《雫》搬来还差很多的：`text_redraw`、`wait_icon`、`menu_run`、`rclick_menu`、`msg_overlay_step`、`pak_load`、`lfg_decode`、`WinMain`。
-4. `// ?SYMBOL` / `// ?FUNCTION`（23 个）：先在 `symbols/addrmap.txt` 里找带 `?` 的候选，再用 `xref.py` 确认。
-5. 最后是大函数：`0x401000`（4216 字节）、`0x40EC70`（4543）、`0x40C010`（3564）、`0x404780`、`0x404EA0`。
-   注意 `port.py` 把 `script_run` 标在了 `0x401000`、`scn_vars_init` 标在了 `0x40C010`，这两个地址是按调用关系猜的，没有核实。
-   `asm.py --todo` 列出还没有源码的 29 段（有几段是跳转表被误认成的函数头）。
+1. `script_run`（4216 字节，95%）：长度和指令都对，只差 `esi` / `edi` 整体对调（原版 `p` 在 `esi`，`top` 和 `v` 在 `edi`）。
+   声明的顺序和个数、初始化语句的顺序、单独替换各段里的变量名都试过，翻不过来。
+   已知删掉 `0xBD`–`0xC0` 段或 `0xC5` / `0xC6` 段就会翻转；把 `0xC5` 段的变量改成块内声明（To Heart 就是这样写的）也会翻转，
+   但多数写法会让 `ReleaseSemaphore` 的地址进 `ebp`。应当从这两段的变量归属接着找。
+2. 差一点的：`slot_menu`（99%，鼠标坐标 `cmp` 的操作数顺序，纵坐标判断里 `ecx` / `ebp` 对调）、
+   `quake`（97%，`x` 的存放时机和末尾 `g_se_sem` 的读取位置）、`cd_wait`（93%，`mciSendCommand` 和 `g_cd_dev` 的读取顺序）、
+   `slot_draw`（92%，`y + 56` 和名字指针的寄存器对调）、`pal_fade_to`（88%）、
+   `save_read`（64%，原版循环计数器单独用 `di`，且和 0 比较时没有借用 `bx`）。
+3. 从《雫》搬来还差很多的：`msg_overlay_step`、`pak_load`、`lfg_decode`、`WinMain`。
+4. `// ?SYMBOL` / `// ?FUNCTION`（21 个）：先在 `symbols/addrmap.txt` 里找带 `?` 的候选，再用 `xref.py` 确认。
+5. 还没有源码的：`text_show_a`（`0x405E60`）、`text_show_b`（`0x405910`，都由 `msg_command` 调用）、`0x404780`、`0x404EA0`、
+   `0x4085B0`、`0x40EC70`（4543 字节）。`0x40C010`（3564 字节）标成 `scn_vars_init` 是按调用关系猜的，没有核实。
+   `asm.py --todo` 列出 21 段（有几段是跳转表被误认成的函数头，`0x4122F0`–`0x412800` 是格式化函数的片段）。
