@@ -1,5 +1,22 @@
 # lvns2-decomp
 
+A byte-matching decompilation of `KIZUATO.EXE`, the engine of **Kizuato** (痕 -きずあと-), Leaf's 1996 visual novel
+for Windows, in C for Visual C++ 4.0.
+
+- **Status:** all game code is matched: 205 functions, 73,227 bytes, all of them in `match/`.
+- **Not a port:** each function is compiled and compared on its own. The sources have not been linked into a working program yet.
+- **Porting or reimplementing is welcome.** Unused declarations (`ctx_*`, `zp*`, `zq*`), `switch (0)` blocks and similar oddities are
+  only there to reproduce the original register allocation and can be dropped. Names are guesses, not the original authors'.
+- **Not included:** game files and the compiler. You need your own copy of both.
+- **License:** [Unlicense](LICENSE) (public domain): do anything you like with it, no attribution needed. It covers only what the
+  author of this repository can license; the original game and its engine remain the property of their rights holders.
+- Related: [lvns1-decomp](https://github.com/760194962/lvns1-decomp) (Shizuku / 雫) and
+  [lvns3-decomp](https://github.com/760194962/lvns3-decomp) (To Heart).
+
+The rest of this document is in Chinese.
+
+---
+
 《痕 -きずあと-》（Leaf）1996 年 Windows 版 `KIZUATO.EXE` 的逐字节匹配反编译，做法与 `lvns1-decomp`（《雫》）相同。
 目标是还原引擎源码，不是移植。2009 年重制版同捆的「痕Origin」不在范围内。
 
@@ -15,11 +32,10 @@
 | | 函数 | 字节 |
 |---|---|---|
 | 游戏代码合计（`0x4133C0` 起是 C 运行库） | 205 | 73,227 |
-| `match/` 里已匹配 | 182 | 70,423 |
-| 与 To Heart（LVNS3）相同、`lvns3-decomp` 的源码直接匹配，且不在 `match/` 里 | 23 | 2,804 |
+| `match/` 里已匹配 | 205 | 73,227 |
 | 尚未匹配 | 0 | 0 |
 
-两项合起来盖住了整个游戏代码区（`0x401000`–`0x4133C0`），剩下的字节都是 `0xCC` 填充。
+`match/` 盖住了整个游戏代码区（`0x401000`–`0x4133C0`），剩下的字节都是 `0xCC` 填充。
 `match/` 里还有 11 个标着 `// ?FUNCTION` 的是《雫》有、痕里没有的函数，只作对照。
 
 「匹配」指机器码相同，并且每个调用目标和全局变量地址都正确。
@@ -59,3 +75,8 @@ python tools/port.py --exe KIZUATO.EXE --sizuku SIZUKU.EXE --lvns1 <lvns1-decomp
 - `symbols/addrmap.txt`：《雫》地址 → 痕地址，由成对函数逐条指令对齐得出；带 `?` 的有歧义。`manual.txt` 是手工定的。
 - `symbols/functions.csv`、`globals.csv`、`crt.txt`：名字。沿用《雫》的，是推测的，不是原作者的。
 - `CLAUDE.md`：接手说明。
+
+## 许可证
+
+[Unlicense](LICENSE)：放弃版权，归入公有领域，可以随意使用、修改、再发布和商用，不需要署名。
+只覆盖本仓库作者有权授权的部分；原版游戏和引擎的权利仍属于原权利人。
